@@ -9,6 +9,7 @@
 # - max_length: (for text only) maximum number of characters
 # - required_to_proceed: true/false - whether this field must be filled to proceed
 
+# ---------------- Demographics ----------------
 - active: true
   type: "text"
   field_name: "name"
@@ -58,6 +59,29 @@
   options: ["0-3 hrs", "3-10hrs", "10-20hr", "20hr+"]
   required_to_proceed: true
 
+# ---------------- Professional role ----------------
+- active: true
+  type: "multiple_choice"
+  field_name: "role"
+  title: "What is your main role in football?"
+  options: ["Coach", "Scout", "Analyst", "Other"]
+  required_to_proceed: true
+
+- active: true
+  type: "multiple_choice"
+  field_name: "work_level"
+  title: "At which level do you mainly work?"
+  options: ["Youth academy", "Amateur", "Semi-professional", "Professional"]
+  required_to_proceed: true
+
+- active: true
+  type: "multiple_choice"
+  field_name: "license"
+  title: "Highest coaching licence:"
+  options: ["None", "UEFA C", "UEFA B", "UEFA A", "UEFA Elite Youth A", "UEFA Pro"]
+  required_to_proceed: true
+
+# ---------------- Experience ----------------
 - active: true
   type: "numeric"
   field_name: "coach_exp"
@@ -67,14 +91,50 @@
 
 - active: true
   type: "numeric"
+  field_name: "player_exp"
+  title: ""
+  hint_text: "Experience as a player (years)"
+  required_to_proceed: true
+
+- active: true
+  type: "multiple_choice"
+  field_name: "highest_playing_level"
+  title: "Highest level you played at:"
+  options: ["Recreational", "Amateur", "Semi-professional", "Professional"]
+  required_to_proceed: true
+
+- active: true
+  type: "numeric"
   field_name: "watch_exp"
   title: ""
   hint_text: "Experience regularly watching soccer (years)"
   required_to_proceed: true
 
+# Years in professional men's / women's football, as player and as staff member
 - active: true
-  type: "multiple_choice"
-  field_name: "license"
-  title: "Coaching License:"
-  options: ["None", "B", "A", "Pro"]
+  type: "numeric"
+  field_name: "pro_men_player_years"
+  title: ""
+  hint_text: "Years in professional men's football as a player"
+  required_to_proceed: true
+
+- active: true
+  type: "numeric"
+  field_name: "pro_men_staff_years"
+  title: ""
+  hint_text: "Years in professional men's football as a staff member (coach, analyst, scout, ...)"
+  required_to_proceed: true
+
+- active: true
+  type: "numeric"
+  field_name: "pro_women_player_years"
+  title: ""
+  hint_text: "Years in professional women's football as a player"
+  required_to_proceed: true
+
+- active: true
+  type: "numeric"
+  field_name: "pro_women_staff_years"
+  title: ""
+  hint_text: "Years in professional women's football as a staff member (coach, analyst, scout, ...)"
   required_to_proceed: true

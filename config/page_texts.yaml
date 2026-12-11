@@ -1,20 +1,24 @@
 # ============================================================
 # Page text content
 # Customize per study/deployment. All values support markdown.
+# NOTE (study design): keep texts neutral — do not mention gender,
+# stereotypes, or the study hypotheses to avoid priming raters.
 # ============================================================
 
 welcome:
   body: |
     ## Welcome!
 
-    You will be receiving specific information regarding the study soon. Here you will find an overview of the steps involved in the study:
+    Thank you for your interest in this study. We are interested in how football experts evaluate passes
+    from international tournaments.
 
     ### Instructions:
 
     1. **Login**: First, you'll indicate whether you've participated before
-    2. **Questionnaire**: New users will complete a brief demographic questionnaire
-    3. **Familiarization**: You'll go through practice trials to get used to the rating interface
-    4. **Rating**: You'll watch video clips and rate various aspects of each clip
+    2. **Consent**: You'll read the participant information and give your consent
+    3. **Questionnaire**: New users will complete a brief questionnaire on their background and football expertise
+    4. **Practice**: You'll rate 3 practice clips to get used to the rating interface
+    5. **Rating**: You'll watch short video clips of passes (about 50, approx. 20 minutes) and rate the effectiveness of each pass
 
     ### Important Notes:
 
@@ -28,34 +32,36 @@ welcome:
 
 pre_familiarization:
   body: |
-    ### Welcome to the Emotion Recognition Survey!
+    ### Instructions
 
     #### Please read the following instructions carefully!
 
-    You will be shown a series of images and videos of athletes, each for 2 seconds, after which you have to answer 2 simple questions:
+    You will see short video clips. Each clip shows **one pass**. Please rate how **effective** the pass was
+    for the team in possession, on a scale from **−3 to +3**:
 
-    1. What emotions are being shown by the athlete you just saw? You have to select the **appropriate emotions** from the given options:
-    Angry, Happy, Sad, Scared, Surprised, Disgusted, Contempt/Hate/Disdain, and Neutral.
+    - **+3** — very effective: the pass strongly improves the team's situation / chances of scoring
+    - **0** — neutral: an expected, standard action that neither improves nor worsens the situation
+    - **−3** — very ineffective: the pass strongly harms the team's situation
 
-    2. Did the athlete **win or lose** the match/contest?
+    Above the video you see the **team, player, jersey number, and body part** of the pass you are asked to rate.
+    The pitch next to the video shows where the pass started and ended. Use this information to identify the
+    correct pass if a clip contains more than one action. The clip repeats, so you can watch it as often as you need.
 
-    For each clip in the survey, please indicate whether the athlete won or lost, and rate the emotions you observe. You can pick multiple emotions (as many as you need). Each emotion is rated independently on a 0 to 100 scale. Each of these emotions has to be rated separately.
+    If you cannot identify the pass in the clip, use the **"Action not recognized"** button.
 
-    Neutral emotion is used when you do not see any specific emotions at all. It is used when the other mentioned emotions are absent.
-
-    Thus, Neutral would be 0 if other emotions are present, and 100 if no other emotions are visible or present according to you.
-
-    Now, if you have understood these instructions, we will have 3 practice clips, followed by a message, after which your survey will begin. Please press start below, to begin your practice trial.
+    We will start with **3 practice clips**, followed by a short message, after which the actual rating begins.
+    Please press start below to begin the practice trials.
 
 post_familiarization:
   success_message: |
     ### Great job!
 
-    You have now completed the familiarisation trials. You should now be well-versed with the type of stimulus and expected responses.
+    You have now completed the practice trials. You should now be familiar with the clips and the rating scale.
   body: |
-    You will now begin the survey. Please pay maximum attention as possible throughout the trial, and try to be as accurate as possible in your selection of the emotions and result estimates.
+    You will now begin the actual rating. Please pay as much attention as possible throughout and rate each pass
+    based on your own expert judgement.
 
-    Remember, you can pick as many emotions as you like for each of the clips you are about to see, but you cannot keep all emotions at 0 — if that is the case, Neutral must be greater than 0.
+    Remember: **−3** = very ineffective, **0** = neutral standard action, **+3** = very effective.
 
     Good luck and have fun!
 

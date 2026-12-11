@@ -1,17 +1,7 @@
 #!/bin/bash
-# Simple script to run the Streamlit app
+# Run the Streamlit app with the project's uv environment (.venv, Python 3.11, from uv.lock).
+# uv creates or updates .venv as needed.
+cd "$(dirname "$0")" || exit 1
 
-# Check if virtual environment exists
-if [ ! -d "venv" ]; then
-    echo "Virtual environment not found. Creating one..."
-    python3 -m venv venv
-    echo "Installing dependencies..."
-    source venv/bin/activate
-    pip install -r requirements.txt
-else
-    source venv/bin/activate
-fi
-
-# Run the Streamlit app
-echo "Starting Creativity Rating App..."
-streamlit run app.py
+echo "Starting rating app..."
+exec uv run streamlit run app.py "$@"

@@ -43,33 +43,12 @@
   #  label_low: ""
   #  label_high: ""
 
-  # Example of a 5-point discrete scale (inactive by default)
+  # Study scale: single symmetric effectiveness rating (exposé §5.2).
+  # 0 = neutral, expected standard action; negative = pass hurts the own team.
   - active: true
     type: "discrete"
-    title: "Creativity Rating"
-    label_low: "not creative"
-    label_high: "very creative"
-    values: [1, 2, 3, 4, 5, 6, 7]
-
-  # Example of a discrete scale with custom labels (e.g., -2 to +2)
-  - active: true
-    type: "discrete"
-    title: "Technical Correctness"
-    label_low: "not technically correct"
-    label_high: "very technically correct"
-    values: [1, 2, 3, 4, 5, 6, 7]
-  
-  - active: true
-    type: "discrete"
-    title: "Aesthetic Appeal"
-    label_low: "not appealing"
-    label_high: "very appealing"
-    values: [1, 2, 3, 4, 5, 6, 7]
-  
-  - active: false
-    type: "slider"
-    title: "Random"
-    label_low: "0%"
-    label_high: "100%"
-    slider_min: 0
-    slider_max: 1
+    title: "Effectiveness"
+    label_low: "very ineffective"
+    label_high: "very effective"
+    values: [-3, -2, -1, 0, 1, 2, 3]
+    required_to_proceed: true

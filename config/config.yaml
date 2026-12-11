@@ -2,7 +2,7 @@
 # App metadata (used in browser tab and page header)
 # ============================================================
 app:
-  title: "Streamlit Rating App"
+  title: "Pass Effectiveness Rating Study"
   icon: "football"  # emoji or leave empty
 
 # ============================================================
@@ -14,7 +14,10 @@ paths:
   # - "gdrive": Download from Google Drive (file ID set in .streamlit/secrets.toml as gdrive.metadata_file_id)
   #   metadata_path is still required in both modes to determine the file extension (.duckdb or .csv)
   metadata_source: "gdrive"
-  metadata_path: "data/statsbomb_event_data.duckdb"
+  metadata_path: "data/stimuli_metadata.csv"  # TODO (task 2): 50 stimuli + 3 practice passes, one row per event id
+
+  # Participant information / consent PDF (shown on the consent page)
+  consent_pdf_path: "data/consent.pdf"  # TODO: add consent / participant information PDF
 
   # Video source: "local" or "gdrive"
   # - "local": Load videos from local filesystem (video_path)
@@ -29,6 +32,7 @@ paths:
   #video_path: "/Volumes/Elements/videos_all"
 
   #video_path: "data/videos/"
+  #familiarization_video_path: "data/videos_familiarization/"
 
   # Familiarization videos (always the same 3 videos for all users)
   #familiarization_video_path: "/data/videos_familiarization"
@@ -37,7 +41,7 @@ paths:
 # Settings
 # ============================================================
 settings:
-  min_ratings_per_video: 1
+  min_ratings_per_video: 1000  # high on purpose: every rater rates all clips, none is dropped as "fully rated"
   questionnaire_fields_file: "config/questionnaire_fields.yaml"
   rating_scales_file: "config/rating_scales.yaml"
   page_texts_file: "config/page_texts.yaml"
@@ -50,7 +54,7 @@ settings:
 
   # --- Rating interface ---
   display_mode: "combined"  # "combined" = video + scales together; "separate" = video screen then rating screen
-  rating_section_heading: "Please rate the action on the following dimensions:"
+  rating_section_heading: "Please rate the effectiveness of this pass:"
   show_action_not_recognized: true  # Show the "Action not recognized" button
 
   # --- Pitch visualization (used when display_pitch: true) ---
@@ -72,16 +76,14 @@ settings:
       column: "player"
     - label: "Jersey #"
       column: "jersey_number"
-    - label: "Type"
-      column: "type"
     - label: "Body Part"
       column: "bodypart"
 
   # --- Familiarization ---
-  enable_familiarization: false  # Set to false to skip all familiarization screens
+  enable_familiarization: true   # Set to false to skip all familiarization screens
 
   # --- Video selection ---
-  number_of_videos: null  # Maximum videos per session (null = all available)
+  number_of_videos: null  # null = all 50 stimuli per rater, in random order
 
   # Stratified sampling (optional — leave commented out for simple random sampling)
   #variables_for_stratification:
@@ -93,10 +95,10 @@ settings:
   #    proportions: [0.5, 0.5]
 
   # --- Page skip settings (for development or specific deployments) ---
-  skip_welcome: true
+  skip_welcome: false
   skip_login: false
-  skip_consent: true
-  skip_questionnaire: true
+  skip_consent: false
+  skip_questionnaire: false
 
   # --- Storage ---
   # "local"  - JSON files only (for development)
