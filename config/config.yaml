@@ -13,7 +13,7 @@ paths:
   # - "local": Load from metadata_path on the local filesystem
   # - "gdrive": Download from Google Drive (file ID set in .streamlit/secrets.toml as gdrive.metadata_file_id)
   #   metadata_path is still required in both modes to determine the file extension (.duckdb or .csv)
-  metadata_source: "gdrive"
+  metadata_source: "local"
   metadata_path: "data/stimuli_metadata.csv"  # TODO (task 2): 50 stimuli + 3 practice passes, one row per event id
 
   # Participant information / consent PDF (shown on the consent page)
@@ -22,17 +22,16 @@ paths:
   # Video source: "local" or "gdrive"
   # - "local": Load videos from local filesystem (video_path)
   # - "gdrive": Load videos from Google Drive (folder IDs configured in .streamlit/secrets.toml)
-  video_source: "gdrive"
+  video_source: "local"
 
   # Local filesystem paths (used when video_source = "local")
-  # path to external drive on Linux
-  #video_path: "/media/max/Elements/videos_events_sample"
+  video_path: "data/videos"
 
   # path to external drive on macOS
   #video_path: "/Volumes/Elements/videos_all"
 
   #video_path: "data/videos/"
-  #familiarization_video_path: "data/videos_familiarization/"
+  familiarization_video_path: "data/videos_familiarization/"
 
   # Familiarization videos (always the same 3 videos for all users)
   #familiarization_video_path: "/data/videos_familiarization"
