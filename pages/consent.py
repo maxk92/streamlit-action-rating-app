@@ -7,7 +7,7 @@ from utils.navigation import get_next_page, get_prev_page
 
 def show():
     """Display the consent screen."""
-    st.title("📋 Participant Information and Consent")
+    st.title("📋 Teilnehmerinformation und Einwilligung")
 
     st.markdown("---")
 
@@ -18,9 +18,9 @@ def show():
     # Download button for consent PDF
     if consent_pdf_path and os.path.exists(consent_pdf_path):
         st.markdown("""
-        **All information about this study is contained in the participant information document.**
+        **Alle Informationen zur Studie finden Sie in der Teilnehmerinformation.**
 
-        Please download and read the document carefully before providing your consent below.
+        Bitte laden Sie das Dokument herunter und lesen Sie es sorgfältig, bevor Sie unten Ihre Einwilligung geben.
         """)
 
         st.markdown("")  # Spacing
@@ -32,38 +32,37 @@ def show():
         col1, col2, col3 = st.columns([1, 1, 1])
         with col2:
             st.download_button(
-                label="📄 View Consent Form Details",
+                label="📄 Teilnehmerinformation öffnen",
                 data=pdf_bytes,
-                file_name="participant_information.pdf",
+                file_name="Teilnehmerinformation.pdf",
                 mime="application/pdf",
                 use_container_width=True,
                 type="primary"
             )
     else:
-        st.warning("⚠️ Participant information document is not available. Please contact the study administration.")
+        st.warning("⚠️ Die Teilnehmerinformation ist nicht verfügbar. Bitte wenden Sie sich an die Studienleitung.")
         if consent_pdf_path:
-            st.info(f"Expected path: {consent_pdf_path}")
+            print(f"[ERROR] Consent PDF not found: {consent_pdf_path}")
 
     st.markdown("---")
 
     # Consent Section
-    st.markdown("## Consent Declaration")
+    st.markdown("## Einwilligungserklärung")
 
     # Consent checkbox
     consent_given = st.checkbox(
-        "**I confirm that**",
+        "**Ich bestätige Folgendes:**",
         key="consent_checkbox"
     )
 
     st.markdown("""
+1. Ich habe die Teilnehmerinformation gelesen und verstanden.
+2. Ich nehme freiwillig an dieser Studie teil. Ich weiß, dass ich die Teilnahme jederzeit ohne Nachteile abbrechen kann.
+3. Ich willige ein, dass meine in der Teilnehmerinformation genannten Daten pseudonymisiert gespeichert und zu
+   Forschungszwecken verarbeitet werden. Diese Einwilligung kann ich jederzeit mit Wirkung für die Zukunft widerrufen.
+4. Ich bin mindestens 18 Jahre alt.
+""")
 
-                1. I have read and understood the participant information above
-                2. I consent to participate in this research study voluntarily
-                3. I consent to the processing of my data anonymously for research purposes
-                4. I consent to being contacted via email for potential follow-up questions
-                5. I am at least 18 years old
-                """)
-    
     st.markdown("")
     st.markdown("")
 
@@ -71,14 +70,14 @@ def show():
     col1, col2, col3 = st.columns([1, 1, 1])
 
     with col1:
-        if st.button("◀️ Back", use_container_width=True):
+        if st.button("◀️ Zurück", use_container_width=True):
             st.session_state.page = get_prev_page('consent', st.session_state.config)
             st.rerun()
 
     with col3:
-        if st.button("Next ▶️", use_container_width=True, type="primary"):
+        if st.button("Weiter ▶️", use_container_width=True, type="primary"):
             if not consent_given:
-                st.error("⚠️ You must provide your consent to proceed with the study.")
+                st.error("⚠️ Ohne Ihre Einwilligung können Sie nicht an der Studie teilnehmen.")
                 st.stop()
             else:
                 # Store consent in session state with timestamp

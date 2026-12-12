@@ -1,140 +1,195 @@
 # Questionnaire fields configuration
 # Each field can be customized with the following properties:
 # - active: true/false - whether to display this field
-# - type: "multiple_choice", "text", "numeric"
+# - type: "multiple_choice" (buttons), "dropdown" (long option lists), "text", "numeric"
 # - field_name: internal name for storing data (no spaces, lowercase)
 # - title: label/prompt shown to users
-# - options: (for multiple_choice only) list of button labels
-# - hint_text: (for text/numeric only) placeholder text
+# - options: (for multiple_choice and dropdown only) list of options
+# - hint_text: (for text/numeric/dropdown only) placeholder text
+# - help_text: (optional) small explanation below the title
 # - max_length: (for text only) maximum number of characters
 # - required_to_proceed: true/false - whether this field must be filled to proceed
+#
+# Name and e-mail address are not collected on purpose (data minimisation, see docs/ethics/).
 
-# ---------------- Demographics ----------------
-- active: true
-  type: "text"
-  field_name: "name"
-  title: "Name"
-  hint_text: "What is your name?"
-  required_to_proceed: true
-
-- active: true
-  type: "text"
-  field_name: "email"
-  title: "e-mail address"
-  hint_text: "Please enter your e-mail address"
-  required_to_proceed: true
-
+# ---------------- Person ----------------
 - active: true
   type: "numeric"
   field_name: "age"
-  title: "Age"
-  hint_text: "Enter your age"
+  title: "Alter (in Jahren)"
+  hint_text: "Alter"
   required_to_proceed: true
 
 - active: true
   type: "multiple_choice"
   field_name: "gender"
-  title: "What best describes your gender?"
-  options: ["Female", "Male", "Non-binary/Other", "Prefer not to say"]
+  title: "Geschlecht"
+  options:
+    - "weiblich"
+    - "männlich"
+    - "divers"
+    - "keine Angabe"
+  required_to_proceed: true
+
+# ---------------- Watching football ----------------
+- active: true
+  type: "numeric"
+  field_name: "watch_men_years"
+  title: "Seit wie vielen Jahren verfolgen Sie regelmäßig Männerfußball?"
+  help_text: "Falls Sie Männerfußball nicht verfolgen, geben Sie bitte 0 ein."
+  hint_text: "Anzahl Jahre"
   required_to_proceed: true
 
 - active: true
-  type: "text"
-  field_name: "nationality"
-  title: "Nationality"
-  hint_text: "Enter your nationality"
+  type: "numeric"
+  field_name: "watch_women_years"
+  title: "Seit wie vielen Jahren verfolgen Sie regelmäßig Frauenfußball?"
+  help_text: "Falls Sie Frauenfußball nicht verfolgen, geben Sie bitte 0 ein."
+  hint_text: "Anzahl Jahre"
+  required_to_proceed: true
+
+# ---------------- Playing ----------------
+- active: true
+  type: "dropdown"
+  field_name: "play_highest_level"
+  title: "Höchste Spielklasse, in der Sie selbst aktiv gespielt haben"
+  help_text: "Bei Vereinen im Ausland wählen Sie bitte die vergleichbare Spielklasse."
+  hint_text: "Bitte auswählen"
+  options:
+    - "Nie im Verein gespielt"
+    - "Männer: 1. Bundesliga"
+    - "Männer: 2. Bundesliga"
+    - "Männer: 3. Liga"
+    - "Männer: Regionalliga"
+    - "Männer: Oberliga"
+    - "Männer: Verbands- oder Landesliga"
+    - "Männer: Bezirksliga"
+    - "Männer: Kreisliga oder Kreisklasse"
+    - "Frauen: 1. Bundesliga"
+    - "Frauen: 2. Bundesliga"
+    - "Frauen: Regionalliga"
+    - "Frauen: Ober-, Verbands- oder Landesliga"
+    - "Frauen: Bezirksliga"
+    - "Frauen: Kreisliga oder Kreisklasse"
+    - "Junioren: Bundesliga / DFB-Nachwuchsliga"
+    - "Junioren: andere Spielklasse"
+    - "Juniorinnen: Bundesliga"
+    - "Juniorinnen: andere Spielklasse"
   required_to_proceed: true
 
 - active: true
-  type: "text"
-  field_name: "lived_mostly_in"
-  title: "I spent most of my life living in"
-  hint_text: "Enter a country name"
+  type: "numeric"
+  field_name: "play_highest_level_years"
+  title: "Wie viele Jahre haben Sie in dieser Spielklasse gespielt?"
+  help_text: "Falls Sie nie im Verein gespielt haben, geben Sie bitte 0 ein."
+  hint_text: "Anzahl Jahre"
+  required_to_proceed: true
+
+# ---------------- Licence ----------------
+- active: true
+  type: "multiple_choice"
+  field_name: "license"
+  title: "Höchste Trainerlizenz"
+  options:
+    - "Keine"
+    - "C-Lizenz (UEFA C)"
+    - "B-Lizenz (UEFA B)"
+    - "A-Lizenz (UEFA A)"
+    - "A+-Lizenz (UEFA Elite Youth A)"
+    - "Pro-Lizenz (UEFA Pro)"
+  required_to_proceed: true
+
+# ---------------- Working in football (any role, not only coaching): men ----------------
+- active: true
+  type: "numeric"
+  field_name: "work_men_years"
+  title: "Wie viele Jahre waren oder sind Sie im Männerfußball tätig, z. B. als Trainer/in, Analyst/in, Scout oder in einer anderen Funktion?"
+  help_text: "Gemeint sind alle Tätigkeiten außer dem eigenen Spielen, auch ehrenamtliche und auch bei Junioren. Falls keine, geben Sie bitte 0 ein."
+  hint_text: "Anzahl Jahre"
+  required_to_proceed: true
+
+- active: true
+  type: "dropdown"
+  field_name: "work_men_highest_level"
+  title: "Höchste Spielklasse, in der Sie im Männerfußball tätig waren oder sind (z. B. als Trainer/in, Analyst/in, Scout oder in einer anderen Funktion)"
+  help_text: "Bei Vereinen im Ausland wählen Sie bitte die vergleichbare Spielklasse."
+  hint_text: "Bitte auswählen"
+  options:
+    - "Keine Tätigkeit im Männerfußball"
+    - "1. Bundesliga"
+    - "2. Bundesliga"
+    - "3. Liga"
+    - "Regionalliga"
+    - "Oberliga"
+    - "Verbands- oder Landesliga"
+    - "Bezirksliga"
+    - "Kreisliga oder Kreisklasse"
+    - "Junioren: Bundesliga / DFB-Nachwuchsliga"
+    - "Junioren: andere Spielklasse"
+  required_to_proceed: true
+
+- active: true
+  type: "numeric"
+  field_name: "work_men_highest_level_years"
+  title: "Wie viele Jahre waren oder sind Sie im Männerfußball in dieser höchsten Spielklasse tätig (alle Funktionen zusammen)?"
+  help_text: "Falls keine, geben Sie bitte 0 ein."
+  hint_text: "Anzahl Jahre"
+  required_to_proceed: true
+
+# ---------------- Working in football (any role, not only coaching): women ----------------
+- active: true
+  type: "numeric"
+  field_name: "work_women_years"
+  title: "Wie viele Jahre waren oder sind Sie im Frauenfußball tätig, z. B. als Trainer/in, Analyst/in, Scout oder in einer anderen Funktion?"
+  help_text: "Gemeint sind alle Tätigkeiten außer dem eigenen Spielen, auch ehrenamtliche und auch bei Juniorinnen. Falls keine, geben Sie bitte 0 ein."
+  hint_text: "Anzahl Jahre"
+  required_to_proceed: true
+
+- active: true
+  type: "dropdown"
+  field_name: "work_women_highest_level"
+  title: "Höchste Spielklasse, in der Sie im Frauenfußball tätig waren oder sind (z. B. als Trainer/in, Analyst/in, Scout oder in einer anderen Funktion)"
+  help_text: "Bei Vereinen im Ausland wählen Sie bitte die vergleichbare Spielklasse."
+  hint_text: "Bitte auswählen"
+  options:
+    - "Keine Tätigkeit im Frauenfußball"
+    - "1. Frauen-Bundesliga"
+    - "2. Frauen-Bundesliga"
+    - "Frauen-Regionalliga"
+    - "Ober-, Verbands- oder Landesliga"
+    - "Bezirksliga"
+    - "Kreisliga oder Kreisklasse"
+    - "Juniorinnen: Bundesliga"
+    - "Juniorinnen: andere Spielklasse"
+  required_to_proceed: true
+
+- active: true
+  type: "numeric"
+  field_name: "work_women_highest_level_years"
+  title: "Wie viele Jahre waren oder sind Sie im Frauenfußball in dieser höchsten Spielklasse tätig (alle Funktionen zusammen)?"
+  help_text: "Falls keine, geben Sie bitte 0 ein."
+  hint_text: "Anzahl Jahre"
+  required_to_proceed: true
+
+# ---------------- Not used in this study (kept for later) ----------------
+- active: false
+  type: "multiple_choice"
+  field_name: "role"
+  title: "Was ist Ihre Haupttätigkeit im Fußball?"
+  options:
+    - "Trainer/in"
+    - "Scout"
+    - "Analyst/in"
+    - "Andere"
   required_to_proceed: true
 
 - active: false
   type: "multiple_choice"
-  field_name: "watch_olympics"
-  title: "During an Olympic year, I generally spend around ___ hours watching the Olympics:"
-  options: ["0-3 hrs", "3-10hrs", "10-20hr", "20hr+"]
-  required_to_proceed: true
-
-# ---------------- Professional role ----------------
-- active: true
-  type: "multiple_choice"
-  field_name: "role"
-  title: "What is your main role in football?"
-  options: ["Coach", "Scout", "Analyst", "Other"]
-  required_to_proceed: true
-
-- active: true
-  type: "multiple_choice"
   field_name: "work_level"
-  title: "At which level do you mainly work?"
-  options: ["Youth academy", "Amateur", "Semi-professional", "Professional"]
-  required_to_proceed: true
-
-- active: true
-  type: "multiple_choice"
-  field_name: "license"
-  title: "Highest coaching licence:"
-  options: ["None", "UEFA C", "UEFA B", "UEFA A", "UEFA Elite Youth A", "UEFA Pro"]
-  required_to_proceed: true
-
-# ---------------- Experience ----------------
-- active: true
-  type: "numeric"
-  field_name: "coach_exp"
-  title: ""
-  hint_text: "Experience as a coach (years)"
-  required_to_proceed: true
-
-- active: true
-  type: "numeric"
-  field_name: "player_exp"
-  title: ""
-  hint_text: "Experience as a player (years)"
-  required_to_proceed: true
-
-- active: true
-  type: "multiple_choice"
-  field_name: "highest_playing_level"
-  title: "Highest level you played at:"
-  options: ["Recreational", "Amateur", "Semi-professional", "Professional"]
-  required_to_proceed: true
-
-- active: true
-  type: "numeric"
-  field_name: "watch_exp"
-  title: ""
-  hint_text: "Experience regularly watching soccer (years)"
-  required_to_proceed: true
-
-# Years in professional men's / women's football, as player and as staff member
-- active: true
-  type: "numeric"
-  field_name: "pro_men_player_years"
-  title: ""
-  hint_text: "Years in professional men's football as a player"
-  required_to_proceed: true
-
-- active: true
-  type: "numeric"
-  field_name: "pro_men_staff_years"
-  title: ""
-  hint_text: "Years in professional men's football as a staff member (coach, analyst, scout, ...)"
-  required_to_proceed: true
-
-- active: true
-  type: "numeric"
-  field_name: "pro_women_player_years"
-  title: ""
-  hint_text: "Years in professional women's football as a player"
-  required_to_proceed: true
-
-- active: true
-  type: "numeric"
-  field_name: "pro_women_staff_years"
-  title: ""
-  hint_text: "Years in professional women's football as a staff member (coach, analyst, scout, ...)"
+  title: "Auf welchem Niveau arbeiten Sie hauptsächlich?"
+  options:
+    - "Nachwuchsleistungszentrum"
+    - "Amateurbereich"
+    - "Halbprofibereich"
+    - "Profibereich"
   required_to_proceed: true

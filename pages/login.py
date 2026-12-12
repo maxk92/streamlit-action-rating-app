@@ -2,8 +2,11 @@
 Login page - Check if user has participated before.
 """
 import streamlit as st
-from utils.data_persistence import user_exists, get_all_existing_user_ids, save_user_data
+from utils.data_persistence import user_exists, get_all_existing_user_ids, save_user_data, has_been_debriefed
 from utils.navigation import get_next_page
+
+FIRST_TIME = "Nein, ich nehme zum ersten Mal teil"
+RETURNING = "Ja, ich habe bereits teilgenommen"
 
 
 def show():
@@ -16,14 +19,14 @@ def show():
         _show_id_confirmation(config)
         return
 
-    st.title("🔐 Login")
+    st.title("🔐 Anmeldung")
 
-    st.markdown("### Have you participated in this study before?")
+    st.markdown("### Haben Sie bereits an dieser Studie teilgenommen?")
 
     # Radio button for Yes/No
     participated = st.radio(
-        "Select one:",
-        options=["No, this is my first time", "Yes, I have participated before"],
+        "Bitte auswählen:",
+        options=[FIRST_TIME, RETURNING],
         key="participated_radio",
         label_visibility="collapsed"
     )
@@ -31,26 +34,26 @@ def show():
     st.markdown("")  # Spacing
 
     # If user selected "Yes", show user ID input
-    if participated == "Yes, I have participated before":
-        st.markdown("### Please enter your User ID")
+    if participated == RETURNING:
+        st.markdown("### Bitte geben Sie Ihre Teilnahme-ID ein")
 
         user_id_input = st.text_input(
-            "User ID:",
+            "Teilnahme-ID:",
             key="user_id_input",
-            placeholder="Enter your user ID (e.g., ABCD12 or giha3042)",
-            help="Your user ID was shown to you after completing the questionnaire"
+            placeholder="Ihre Teilnahme-ID (z. B. ABCD12)",
+            help="Ihre Teilnahme-ID wurde Ihnen nach dem Fragebogen angezeigt."
         ).strip()
 
         # Check if user ID exists
         if user_id_input:
             if user_exists(user_id_input):
-                st.success(f"✓ User ID '{user_id_input}' found!")
+                st.success(f"✓ Teilnahme-ID „{user_id_input}“ gefunden!")
                 st.session_state.user_id_valid = True
                 # Store the user ID as entered (preserve original case)
                 st.session_state.validated_user_id = user_id_input
             else:
-                st.error("⚠️ User ID not found. Please check your ID or select 'No' if this is your first time.")
-                st.info("💡 If you cannot remember your user ID, please reach out to the study administration.")
+                st.error("⚠️ Teilnahme-ID nicht gefunden. Bitte prüfen Sie Ihre Eingabe oder wählen Sie „Nein“, wenn Sie zum ersten Mal teilnehmen.")
+                st.info("💡 Falls Sie Ihre Teilnahme-ID nicht mehr wissen, wenden Sie sich bitte an die Studienleitung.")
                 st.session_state.user_id_valid = False
         else:
             st.session_state.user_id_valid = False
@@ -61,26 +64,30 @@ def show():
     col1, col2, col3 = st.columns([1, 1, 1])
 
     with col1:
-        if st.button("◀️ Back", use_container_width=True):
+        if st.button("◀️ Zurück", use_container_width=True):
             st.session_state.page = 'welcome'
             st.rerun()
 
     with col3:
-        if st.button("Next ▶️", use_container_width=True, type="primary"):
-            if participated == "Yes, I have participated before":
+        if st.button("Weiter ▶️", use_container_width=True, type="primary"):
+            if participated == RETURNING:
                 if not user_id_input:
-                    st.error("Please enter your user ID")
-                    st.info("💡 If you cannot remember your user ID, please reach out to the study administration.")
+                    st.error("Bitte geben Sie Ihre Teilnahme-ID ein.")
+                    st.info("💡 Falls Sie Ihre Teilnahme-ID nicht mehr wissen, wenden Sie sich bitte an die Studienleitung.")
                     st.stop()
                 elif not st.session_state.get('user_id_valid', False):
-                    st.error("User ID not found. Please check your ID.")
-                    st.info("💡 If you cannot remember your user ID, please reach out to the study administration.")
+                    st.error("Teilnahme-ID nicht gefunden. Bitte prüfen Sie Ihre Eingabe.")
+                    st.info("💡 Falls Sie Ihre Teilnahme-ID nicht mehr wissen, wenden Sie sich bitte an die Studienleitung.")
                     st.stop()
                 else:
                     # Valid returning user — jump directly past questionnaire
                     st.session_state.user.user_id = st.session_state.get('validated_user_id', user_id_input)
                     enable_familiarization = settings.get('enable_familiarization', True)
-                    st.session_state.page = 'pre_familiarization' if enable_familiarization else 'videoplayer'
+                    if has_been_debriefed(st.session_state.user.user_id):
+                        # Knows the real aim of the study: no further ratings
+                        st.session_state.page = 'debriefing'
+                    else:
+                        st.session_state.page = 'pre_familiarization' if enable_familiarization else 'videoplayer'
                     st.rerun()
             else:
                 # New user
@@ -96,7 +103,7 @@ def show():
                         st.session_state.login_id_generated = True
                         st.rerun()
                     except Exception as e:
-                        st.error(f"⚠️ Failed to generate user ID: {e}")
+                        st.error(f"⚠️ Die Teilnahme-ID konnte nicht erzeugt werden: {e}")
                 else:
                     # Must go through questionnaire; skip consent if configured
                     st.session_state.page = 'questionnaire' if skip_consent else 'consent'
@@ -107,15 +114,15 @@ def _show_id_confirmation(config):
     """Confirmation panel shown to new users when questionnaire is skipped."""
     user = st.session_state.user
 
-    st.title("✅ User ID Generated")
-    st.markdown("### Your User ID has been generated:")
+    st.title("✅ Ihre Teilnahme-ID")
+    st.markdown("### Ihre Teilnahme-ID lautet:")
     st.markdown(f"# `{user.user_id}`")
 
     st.warning("""
-    **⚠️ IMPORTANT: Please memorize or write down your User ID!**
+    **⚠️ WICHTIG: Bitte notieren Sie sich Ihre Teilnahme-ID!**
 
-    You will need this ID if you want to continue rating videos in a future session.
-    This ID is the only way to link your ratings across sessions.
+    Sie benötigen diese ID, wenn Sie die Bewertung später fortsetzen oder Ihre Daten löschen lassen möchten.
+    Nur über diese ID können wir Ihre Angaben zuordnen.
     """)
 
     st.markdown("---")
@@ -123,10 +130,10 @@ def _show_id_confirmation(config):
     col1, col2, col3 = st.columns([1, 1, 1])
 
     with col3:
-        if st.button("Understood. Proceed ▶️", use_container_width=True, type="primary"):
+        if st.button("Verstanden, weiter ▶️", use_container_width=True, type="primary"):
             if save_user_data(user):
                 st.session_state.login_id_generated = False
                 st.session_state.page = get_next_page('questionnaire', config)
                 st.rerun()
             else:
-                st.error("Failed to save user data. Please try again.")
+                st.error("Ihre Angaben konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.")

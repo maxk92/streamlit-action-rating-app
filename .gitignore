@@ -11,6 +11,7 @@ env/
 # Data directories
 user_data/
 user_ratings/
+user_debriefing/
 output/
 backup/
 

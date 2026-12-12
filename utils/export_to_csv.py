@@ -52,6 +52,17 @@ def load_json_files_with_datetime(path, file_type='ratings'):
     df = pd.DataFrame(all_data)
     return df
 
+def get_withdrawn_user_ids(path):
+    """
+    User IDs (upper case) whose latest debriefing decision is "delete my data".
+    """
+    df = load_json_files_with_datetime(path, 'debriefing')
+    if df.empty:
+        return set()
+    decisions = df[df['event'] == 'decision'].sort_values('timestamp')
+    latest = decisions.groupby(decisions['user_id'].str.upper())['data_use_allowed'].last()
+    return set(latest[latest == 'no'].index)
+
 def export_all_data():
     """
     Export all ratings and user data to CSV files.
@@ -59,13 +70,22 @@ def export_all_data():
     """
     userdata_path = 'user_data/'
     ratings_path = 'user_ratings/'
+    debriefing_path = 'user_debriefing/'
     output_path = 'output/'
 
     # Create output directory
     os.makedirs(output_path, exist_ok=True)
 
+    # Raters who asked for deletion after the debriefing are never exported
+    withdrawn = get_withdrawn_user_ids(debriefing_path)
+    if withdrawn:
+        print(f"[INFO] {len(withdrawn)} rater(s) asked for deletion and are left out. "
+              f"Delete their files/rows: {', '.join(sorted(withdrawn))}")
+
     # Load ratings
     df_ratings = load_json_files_with_datetime(ratings_path, 'ratings')
+    if withdrawn and not df_ratings.empty:
+        df_ratings = df_ratings[~df_ratings['user_id'].str.upper().isin(withdrawn)]
 
     if not df_ratings.empty:
         df_ratings.to_csv(f'{output_path}ratings.csv', index=False)
@@ -73,7 +93,8 @@ def export_all_data():
         print(f"Number of rated actions: {df_ratings['id'].nunique()}")
 
         # Dynamically identify scale columns
-        metadata_columns = ['user_id', 'id', 'file_created_at', 'filename']
+        metadata_columns = ['user_id', 'id', 'file_created_at', 'filename', 'device_type', 'os',
+                            'os_version', 'browser', 'browser_version', 'user_agent']
         all_columns = df_ratings.columns.tolist()
         scale_columns = [col for col in all_columns if col not in metadata_columns]
 
@@ -99,6 +120,8 @@ def export_all_data():
 
     # Load user data
     df_users = load_json_files_with_datetime(userdata_path, 'users')
+    if withdrawn and not df_users.empty:
+        df_users = df_users[~df_users['user_id'].str.upper().isin(withdrawn)]
 
     if not df_users.empty:
         df_users.to_csv(f'{output_path}users.csv', index=False)
@@ -112,7 +135,7 @@ def export_all_data():
         log_path = f'{output_path}rating_log.txt'
         with open(log_path, 'w') as log_file:
             log_file.write("=" * 60 + "\n")
-            log_file.write("CREATIVITY RATING APP - DATA EXPORT LOG\n")
+            log_file.write("FOOTBALL ACTION RATING APP - DATA EXPORT LOG\n")
             log_file.write("=" * 60 + "\n")
             log_file.write(f"Generated at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n")
 
@@ -146,7 +169,7 @@ def export_all_data():
 
     if os.path.exists(userdata_path):
         for filename in os.listdir(userdata_path):
-            if filename.endswith('.json'):
+            if filename.endswith('.json') and filename[:-5].split('_')[0].upper() not in withdrawn:
                 shutil.copy(
                     os.path.join(userdata_path, filename),
                     os.path.join('backup/user_data/', filename)
@@ -154,7 +177,7 @@ def export_all_data():
 
     if os.path.exists(ratings_path):
         for filename in os.listdir(ratings_path):
-            if filename.endswith('.json'):
+            if filename.endswith('.json') and filename[:-5].split('_')[0].upper() not in withdrawn:
                 shutil.copy(
                     os.path.join(ratings_path, filename),
                     os.path.join('backup/user_ratings/', filename)

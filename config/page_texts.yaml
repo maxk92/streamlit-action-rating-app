@@ -1,75 +1,147 @@
 # ============================================================
 # Page text content
 # Customize per study/deployment. All values support markdown.
-# NOTE (study design): keep texts neutral — do not mention gender,
-# stereotypes, or the study hypotheses to avoid priming raters.
+#
+# NOTE (study design): participants get a cover story (true, but incomplete).
+# Everything BEFORE the "debriefing" block must stay neutral: do not mention
+# stereotypes, bias, a comparison of men and women, or the hypotheses.
+# The real aim is disclosed in the "debriefing" block only.
+# Keep the texts in line with docs/ethics/ (participant information, debriefing).
 # ============================================================
 
 welcome:
+  # TODO: duration is an estimate for 120 clips; check it in a pilot
   body: |
-    ## Welcome!
+    ## Herzlich willkommen!
 
-    Thank you for your interest in this study. We are interested in how football experts evaluate passes
-    from international tournaments.
+    Vielen Dank für Ihr Interesse an unserer Studie.
 
-    ### Instructions:
+    ### Worum geht es?
 
-    1. **Login**: First, you'll indicate whether you've participated before
-    2. **Consent**: You'll read the participant information and give your consent
-    3. **Questionnaire**: New users will complete a brief questionnaire on their background and football expertise
-    4. **Practice**: You'll rate 3 practice clips to get used to the rating interface
-    5. **Rating**: You'll watch short video clips of passes (about 50, approx. 20 minutes) and rate the effectiveness of each pass
+    Im Fußball werden Spielaktionen zunehmend mit datenbasierten Kennzahlen bewertet. Uns interessiert, wie
+    **Fußballexpertinnen und -experten** den **Wert** und die **Ästhetik** einzelner Aktionen einschätzen und wie gut
+    diese Einschätzungen mit datenbasierten Leistungskennzahlen übereinstimmen. Dazu zeigen wir Ihnen kurze Videoclips
+    von Pässen und Torschüssen aus internationalen Turnieren der Männer und der Frauen.
 
-    ### Important Notes:
+    ### Ablauf
 
-    - Please complete ratings in a quiet environment without distractions
-    - All data is anonymized using a generated user ID
-    - You can take breaks between videos — your progress is saved
+    1. **Anmeldung**: Sie geben an, ob Sie bereits teilgenommen haben.
+    2. **Einwilligung**: Sie lesen die Teilnehmerinformation und geben Ihre Einwilligung.
+    3. **Fragebogen**: Sie beantworten einige Fragen zu Ihrer Person und Ihrer Fußballerfahrung.
+    4. **Übung**: Sie bewerten einige Übungsclips, um sich mit der Bedienung vertraut zu machen.
+    5. **Bewertung**: Sie sehen 120 kurze Videoclips und bewerten jede Aktion auf zwei Skalen.
+    6. **Abschluss**: Zum Schluss erhalten Sie ausführliche Informationen zur Studie.
+
+    Die Teilnahme dauert insgesamt etwa 45 bis 60 Minuten. Sie können die Bewertung auf mehrere Sitzungen aufteilen.
+
+    ### Wichtige Hinweise
+
+    - Bitte nehmen Sie in einer ruhigen Umgebung und ohne Ablenkung teil.
+    - Ihre Daten werden unter einer zufällig erzeugten Teilnahme-ID gespeichert, nicht unter Ihrem Namen.
+    - Sie können jederzeit pausieren. Ihr Fortschritt ist gespeichert, und Sie können mit Ihrer Teilnahme-ID später weitermachen.
+    - Wenn Sie die Teilnahme vorzeitig ganz beenden möchten, nutzen Sie bitte die Schaltfläche **„Teilnahme beenden“**.
 
     ---
 
-    **Ready to begin?** Click the button below to proceed.
+    **Bereit?** Klicken Sie auf „Weiter“.
 
 pre_familiarization:
   body: |
-    ### Instructions
+    ### Anleitung
 
-    #### Please read the following instructions carefully!
+    #### Bitte lesen Sie die folgenden Hinweise sorgfältig durch!
 
-    You will see short video clips. Each clip shows **one pass**. Please rate how **effective** the pass was
-    for the team in possession, on a scale from **−3 to +3**:
+    Sie sehen gleich kurze Videoclips. In jedem Clip geht es um **eine Aktion**: einen **Pass** oder einen **Torschuss**.
+    Bitte bewerten Sie jede Aktion auf zwei Skalen.
 
-    - **+3** — very effective: the pass strongly improves the team's situation / chances of scoring
-    - **0** — neutral: an expected, standard action that neither improves nor worsens the situation
-    - **−3** — very ineffective: the pass strongly harms the team's situation
+    **1. Wert: Wie wertvoll war die Aktion für die eigene Mannschaft?**
 
-    Above the video you see the **team, player, jersey number, and body part** of the pass you are asked to rate.
-    The pitch next to the video shows where the pass started and ended. Use this information to identify the
-    correct pass if a clip contains more than one action. The clip repeats, so you can watch it as often as you need.
+    - **+3** = sehr positiv: Die Aktion verbessert die Situation der eigenen Mannschaft stark.
+    - **−3** = sehr negativ: Die Aktion verschlechtert die Situation der eigenen Mannschaft stark.
+    - Die Skala hat keinen neutralen Mittelpunkt. Entscheiden Sie sich bitte, ob die Aktion eher positiv (+1) oder
+      eher negativ (−1) war.
 
-    If you cannot identify the pass in the clip, use the **"Action not recognized"** button.
+    **2. Ästhetik: Wie ästhetisch, also wie schön anzusehen, war die Aktion?**
 
-    We will start with **3 practice clips**, followed by a short message, after which the actual rating begins.
-    Please press start below to begin the practice trials.
+    - **1** = gar nicht ästhetisch
+    - **6** = sehr ästhetisch
+
+    Bitte bewerten Sie beide Aspekte unabhängig voneinander. Eine Aktion kann wertvoll sein, ohne schön auszusehen,
+    und umgekehrt. Es gibt keine richtigen oder falschen Antworten, uns interessiert Ihre fachliche Einschätzung.
+
+    **So erkennen Sie die Aktion:** Im Hauptteil stehen über dem Video die **Art der Aktion** (Pass oder Torschuss) und die
+    **Trikotnummer**. Das Spielfeld neben dem Video zeigt, wo die Aktion begann und endete. In den Übungsclips fehlen diese
+    Angaben. Der Clip wird automatisch wiederholt, Sie können ihn also so oft ansehen, wie Sie möchten. Teile des Bildes
+    sind unkenntlich gemacht.
+
+    Wenn Sie die Aktion nicht erkennen können, klicken Sie auf **„Aktion nicht erkennbar“**.
+
+    Wir beginnen mit einigen **Übungsclips**. Danach folgt ein kurzer Hinweis, und die eigentliche Bewertung beginnt.
 
 post_familiarization:
   success_message: |
-    ### Great job!
+    ### Sehr gut!
 
-    You have now completed the practice trials. You should now be familiar with the clips and the rating scale.
+    Sie haben die Übung abgeschlossen und kennen nun die Clips und die beiden Bewertungsskalen.
   body: |
-    You will now begin the actual rating. Please pay as much attention as possible throughout and rate each pass
-    based on your own expert judgement.
+    Jetzt beginnt die eigentliche Bewertung. Bitte bleiben Sie durchgehend aufmerksam und bewerten Sie jede Aktion
+    nach Ihrer eigenen fachlichen Einschätzung.
 
-    Remember: **−3** = very ineffective, **0** = neutral standard action, **+3** = very effective.
+    Zur Erinnerung:
 
-    Good luck and have fun!
+    - **Wert**: **−3** = sehr negativ, **+3** = sehr positiv
+    - **Ästhetik**: **1** = gar nicht ästhetisch, **6** = sehr ästhetisch
 
-completion:
-  heading: "🎉 All Done!"
+    Viel Spaß!
+
+# ============================================================
+# Shown only AFTER the rating (or after "Teilnahme beenden")
+# ============================================================
+debriefing:
+  heading: "Vielen Dank für Ihre Teilnahme!"
   body: |
-    ### Thank you for your participation!
+    Ihre Bewertungen sind gespeichert. Bitte lesen Sie zum Abschluss die folgende Aufklärung über die Studie.
 
-    You have completed rating all available videos.
+    ### Worum ging es wirklich?
 
-    Your responses have been saved and will contribute to our research.
+    Zu Beginn haben wir Ihnen gesagt, dass wir die Einschätzungen von Fachleuten mit datenbasierten Kennzahlen vergleichen.
+    Das stimmt, war aber nicht vollständig. **Im Mittelpunkt steht die Frage, ob Aktionen von Spielerinnen und Spielern
+    unterschiedlich bewertet werden, obwohl sie nach objektiven Kennzahlen gleichwertig sind.** Wir untersuchen also, ob
+    Geschlechterstereotype die Bewertung von Fußballaktionen beeinflussen.
+
+    Dafür haben wir Paare aus je einer Aktion der Frauen und einer Aktion der Männer gebildet, die sich in ihrem
+    datenbasierten Wert und in weiteren Merkmalen (z. B. Position auf dem Spielfeld) möglichst ähnlich sind. Außerdem untersuchen
+    wir, ob die Erfahrung und Qualifikation der Bewertenden dabei eine Rolle spielt.
+
+    ### Warum haben wir Ihnen das nicht vorher gesagt?
+
+    Wer weiß, dass es um Geschlechterstereotype geht, achtet beim Bewerten oft bewusst oder unbewusst darauf. Die
+    Ergebnisse wären dann nicht mehr aussagekräftig. Wir bitten um Ihr Verständnis.
+
+    ### Was bedeutet das für Sie?
+
+    Stereotype wirken oft unbewusst und kommen bei vielen Menschen vor. Wir werten die Daten nur über alle Teilnehmenden hinweg
+    aus. Es geht nicht darum, einzelne Personen zu beurteilen, und aus Ihren Bewertungen lassen sich keine
+    Rückschlüsse auf Ihre persönliche Einstellung ziehen.
+
+    ### Bitte behalten Sie diese Informationen für sich
+
+    Bitte sprechen Sie mit anderen möglichen Teilnehmenden nicht über das eigentliche Ziel der Studie, solange die Erhebung läuft.
+
+    ### Fragen?
+
+    Bei Fragen oder wenn Sie die Ergebnisse erfahren möchten, wenden Sie sich gerne an: **[TODO: Name, E-Mail-Adresse, Telefon]**
+  data_use_question: "Dürfen wir Ihre Daten, nachdem Sie das eigentliche Ziel der Studie kennen, für die Auswertung verwenden?"
+  data_use_yes: "Ja, meine Daten dürfen verwendet werden."
+  data_use_no: "Nein, bitte löschen Sie meine Daten."
+  # {user_id} is replaced by the rater's ID
+  final_yes: |
+    ### Ihre Angabe ist gespeichert.
+
+    Herzlichen Dank, dass Sie unsere Forschung unterstützen! Wenn Sie Ihre Einwilligung später widerrufen möchten, nennen Sie uns
+    bitte Ihre Teilnahme-ID **{user_id}**. Sie können dieses Fenster jetzt schließen.
+  final_no: |
+    ### Ihre Angabe ist gespeichert.
+
+    Wir löschen Ihre Daten und verwenden sie nicht für die Auswertung. Ihnen entstehen dadurch keine Nachteile. Ihre Teilnahme-ID für
+    Rückfragen: **{user_id}**. Sie können dieses Fenster jetzt schließen.

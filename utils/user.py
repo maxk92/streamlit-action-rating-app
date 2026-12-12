@@ -12,14 +12,6 @@ class User:
     def __init__(self):
         self.user_id = ''
         self.data = {}  # Stores all questionnaire field responses
-        # Legacy fields for backward compatibility
-        self.gender = 'Not specified'
-        self.age = 0
-        self.nationality = ''
-        self.player_exp = 0
-        self.coach_exp = 0
-        self.watch_exp = 0
-        self.license = 'Not specified'
 
     def generate_random_user_id(self, existing_user_ids=None):
         """
@@ -57,24 +49,8 @@ class User:
         raise Exception("Failed to generate unique user ID after 1000 attempts")
 
     def set_field_value(self, field_name, value):
-        """Set the value for a specific field and update User object."""
+        """Set the value for a specific field."""
         self.data[field_name] = value
-
-        # Update legacy fields for backward compatibility
-        if field_name == 'gender':
-            self.gender = value
-        elif field_name == 'age':
-            self.age = int(value) if value else 0
-        elif field_name == 'nationality':
-            self.nationality = value
-        elif field_name == 'player_exp':
-            self.player_exp = int(value) if value else 0
-        elif field_name == 'coach_exp':
-            self.coach_exp = int(value) if value else 0
-        elif field_name == 'watch_exp':
-            self.watch_exp = int(value) if value else 0
-        elif field_name == 'license':
-            self.license = value
 
     def to_dict(self):
         """Convert user data to dictionary for JSON export."""
@@ -83,13 +59,6 @@ class User:
 
         user_dict = {
             'user_id': self.user_id,
-            'gender': self.gender,
-            'age': self.age,
-            'nationality': self.nationality,
-            'license': self.license,
-            'player_exp': self.player_exp,
-            'coach_exp': self.coach_exp,
-            'watch_exp': self.watch_exp,
             'saved_at': datetime.now().isoformat(timespec='seconds'),
             **self.data
         }
@@ -97,6 +66,6 @@ class User:
         # Add consent information if available in session state
         if st.session_state.get('consent_given', False):
             user_dict['consent_given'] = True
-            user_dict['consent_timestamp'] = datetime.now().isoformat(timespec='seconds')
+            user_dict['consent_timestamp'] = st.session_state.get('consent_timestamp', '')
 
         return user_dict

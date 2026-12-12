@@ -11,8 +11,8 @@ def show():
     """Display the questionnaire screen."""
     # Check if consent has been given
     if not st.session_state.get('consent_given', False):
-        st.warning("⚠️ You must provide consent before accessing the questionnaire.")
-        if st.button("Go to Consent Page"):
+        st.warning("⚠️ Bitte geben Sie zuerst Ihre Einwilligung, bevor Sie den Fragebogen ausfüllen.")
+        if st.button("Zur Einwilligung"):
             st.session_state.page = 'consent'
             st.rerun()
         return
@@ -38,8 +38,8 @@ def show_questionnaire_form(fields):
     """Display the main questionnaire form."""
     user = st.session_state.user
 
-    st.title("📋 Questionnaire")
-    st.markdown("Please provide the following information:")
+    st.title("📋 Fragebogen")
+    st.markdown("Bitte beantworten Sie die folgenden Fragen:")
     st.markdown("---")
 
     # Create form
@@ -52,6 +52,7 @@ def show_questionnaire_form(fields):
             field_name = field_config.get('field_name', '')
             title = field_config.get('title', '')
             hint_text = field_config.get('hint_text', '')
+            help_text = field_config.get('help_text', '')
             group = field_config.get('group', None)
 
             # Skip if already processed as part of a group
@@ -63,13 +64,36 @@ def show_questionnaire_form(fields):
                 options = field_config.get('options', [])
                 required = field_config.get('required_to_proceed', False)
                 if title:
-                    st.markdown(f"**{title}** {'*(required)*' if required else ''}")
+                    st.markdown(f"**{title}** {'*(Pflichtfeld)*' if required else ''}")
+                if help_text:
+                    st.caption(help_text)
 
                 selected = st.radio(
-                    label=title if not title else "Select one:",
+                    label=title or "Bitte auswählen:",
                     options=options,
+                    index=None,  # no preselection, otherwise a skipped question stores the first option
                     key=f"field_{field_name}",
                     horizontal=True,
+                    label_visibility="collapsed" if title else "visible"
+                )
+
+                # Store value
+                user.set_field_value(field_name, selected)
+
+            elif field_type == 'dropdown':
+                # Single choice from a long option list
+                required = field_config.get('required_to_proceed', False)
+                if title:
+                    st.markdown(f"**{title}** {'*(Pflichtfeld)*' if required else ''}")
+                if help_text:
+                    st.caption(help_text)
+
+                selected = st.selectbox(
+                    label=title or hint_text,
+                    options=field_config.get('options', []),
+                    index=None,
+                    key=f"field_{field_name}",
+                    placeholder=hint_text or "Bitte auswählen",
                     label_visibility="collapsed" if title else "visible"
                 )
 
@@ -89,7 +113,7 @@ def show_questionnaire_form(fields):
                     group_required = any(f.get('required_to_proceed', False) for f in group_fields)
 
                     if group_title:
-                        st.markdown(f"**{group_title}** {'*(required)*' if group_required else ''}")
+                        st.markdown(f"**{group_title}** {'*(Pflichtfeld)*' if group_required else ''}")
 
                     # Create columns for group fields
                     cols = st.columns(len(group_fields))
@@ -133,7 +157,9 @@ def show_questionnaire_form(fields):
 
                     # Display title as bold markdown if it exists (same as multiple choice)
                     if title:
-                        st.markdown(f"**{title}** {'*(required)*' if required else ''}")
+                        st.markdown(f"**{title}** {'*(Pflichtfeld)*' if required else ''}")
+                    if help_text:
+                        st.caption(help_text)
 
                     if field_type == 'numeric':
                         value = st.number_input(
@@ -165,10 +191,10 @@ def show_questionnaire_form(fields):
         col1, col2, col3 = st.columns([1, 1, 1])
 
         with col1:
-            back_button = st.form_submit_button("◀️ Back", use_container_width=True)
+            back_button = st.form_submit_button("◀️ Zurück", use_container_width=True)
 
         with col3:
-            next_button = st.form_submit_button("Generate User ID ▶️", use_container_width=True, type="primary")
+            next_button = st.form_submit_button("Teilnahme-ID erzeugen ▶️", use_container_width=True, type="primary")
 
     # Handle form submission
     if back_button:
@@ -192,7 +218,7 @@ def show_questionnaire_form(fields):
                     missing_fields.append(field_title)
 
         if missing_fields:
-            st.error(f"⚠️ Please fill in the following required fields: {', '.join(missing_fields)}")
+            st.error("⚠️ Bitte füllen Sie noch die folgenden Pflichtfelder aus:\n\n" + "\n".join(f"- {m}" for m in missing_fields))
         else:
             # Generate random user ID
             try:
@@ -202,25 +228,25 @@ def show_questionnaire_form(fields):
                 st.session_state.user_id_confirmed = True
                 st.rerun()
             except Exception as e:
-                st.error(f"⚠️ Failed to generate user ID: {e}")
+                st.error(f"⚠️ Die Teilnahme-ID konnte nicht erzeugt werden: {e}")
                 print(f"[ERROR] User ID generation failed: {e}")
 
 def show_confirmation_panel():
     """Display the user ID confirmation panel."""
     user = st.session_state.user
 
-    st.title("✅ User ID Generated")
+    st.title("✅ Ihre Teilnahme-ID")
 
-    st.markdown("### Your User ID has been generated:")
+    st.markdown("### Ihre Teilnahme-ID lautet:")
 
     # Display user ID prominently
     st.markdown(f"# `{user.user_id}`")
 
     st.warning("""
-    **⚠️ IMPORTANT: Please memorize or write down your User ID!**
+    **⚠️ WICHTIG: Bitte notieren Sie sich Ihre Teilnahme-ID!**
 
-    You will need this ID if you want to continue rating videos in a future session.
-    This ID is the only way to link your ratings across sessions.
+    Sie benötigen diese ID, wenn Sie die Bewertung später fortsetzen oder Ihre Daten löschen lassen möchten.
+    Nur über diese ID können wir Ihre Angaben zuordnen.
     """)
 
     st.markdown("---")
@@ -228,12 +254,12 @@ def show_confirmation_panel():
     col1, col2, col3 = st.columns([1, 1, 1])
 
     with col1:
-        if st.button("◀️ Back to Form", use_container_width=True):
+        if st.button("◀️ Zurück zum Formular", use_container_width=True):
             st.session_state.user_id_confirmed = False
             st.rerun()
 
     with col3:
-        if st.button("Understood. Proceed ▶️", use_container_width=True, type="primary"):
+        if st.button("Verstanden, weiter ▶️", use_container_width=True, type="primary"):
             # Save user data and proceed
             if save_user_data(user):
                 # Check if familiarization is enabled
@@ -247,4 +273,4 @@ def show_confirmation_panel():
 
                 st.rerun()
             else:
-                st.error("Failed to save user data. Please try again.")
+                st.error("Ihre Angaben konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.")

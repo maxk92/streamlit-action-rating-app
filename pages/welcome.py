@@ -13,6 +13,6 @@ def show():
 
     col1, col2, col3 = st.columns([1, 1, 1])
     with col2:
-        if st.button("▶️ Next", use_container_width=True, type="primary"):
+        if st.button("Weiter ▶️", use_container_width=True, type="primary"):
             st.session_state.page = 'login'
             st.rerun()

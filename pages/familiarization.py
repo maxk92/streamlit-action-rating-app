@@ -24,7 +24,7 @@ def display_video_with_mode(video_file_path, playback_mode='loop'):
         - 'once': Autoplay, no loop, no controls (plays once only)
     """
     if not os.path.exists(video_file_path):
-        st.error(f"Video file not found: {video_file_path}")
+        st.error(f"Videodatei nicht gefunden: {video_file_path}")
         return
 
     if playback_mode == 'loop':
@@ -49,7 +49,7 @@ def display_video_with_mode(video_file_path, playback_mode='loop'):
                 onended="this.pause();"
             >
                 <source src="data:video/mp4;base64,{video_base64}" type="video/mp4">
-                Your browser does not support the video tag.
+                Ihr Browser unterstützt die Videowiedergabe nicht.
             </video>
         </div>
         <style>
@@ -92,7 +92,7 @@ def _validate_familiarization_ratings(scale_values):
     ]
 
     if missing_scales:
-        errors.append(f"Required fields: {', '.join(missing_scales)}")
+        errors.append(f"Es fehlt noch: {', '.join(missing_scales)}")
 
     # Check group requirements
     group_requirements = st.session_state.get('group_requirements', {})
@@ -146,8 +146,8 @@ def _validate_familiarization_ratings(scale_values):
                 errors.append(error_msg)
             else:
                 errors.append(
-                    f"Group '{group_title}': Please rate at least {required_count} emotions "
-                    f"(currently {changed_count}/{required_count})"
+                    f"Gruppe „{group_title}“: Bitte bewerten Sie mindestens {required_count} Skalen "
+                    f"(aktuell {changed_count}/{required_count})"
                 )
 
     return errors
@@ -158,7 +158,7 @@ def show():
     config = st.session_state.config
 
     if not config:
-        st.error("Configuration not loaded. Please restart the application.")
+        st.error("Die Konfiguration wurde nicht geladen. Bitte starten Sie die Anwendung neu.")
         return
 
     # Initialize familiarization state
@@ -167,21 +167,13 @@ def show():
 
     # Check if there are videos to show
     if not st.session_state.get('familiarization_videos'):
-        st.title("⚠️ Familiarization Videos Not Found")
-        st.error(f"""
-        No familiarization videos found in the configured directory.
-
-        **Current path in config:** `{config['paths'].get('familiarization_video_path', 'videos_familiarization')}`
-
-        **Current working directory:** `{os.getcwd()}`
-
-        Please check:
-        1. The familiarization_video_path in config.yaml is correct
-        2. The directory exists and contains .mp4 files
-        3. The path is correct relative to the app's working directory
+        st.title("⚠️ Übungsvideos nicht gefunden")
+        print(f"[ERROR] No familiarization videos in {config['paths'].get('familiarization_video_path')} (cwd: {os.getcwd()})")
+        st.error("""
+        Es wurden keine Übungsvideos gefunden. Bitte wenden Sie sich an die Studienleitung.
         """)
 
-        if st.button("◀️ Back to Pre-Familiarization", use_container_width=True):
+        if st.button("◀️ Zurück zur Anleitung", use_container_width=True):
             st.session_state.page = 'pre_familiarization'
             st.session_state.familiarization_initialized = False
             st.rerun()
@@ -244,7 +236,7 @@ def initialize_familiarization(config):
             st.session_state.familiarization_gdrive_folder_id = folder_id
             st.session_state.familiarization_video_source = 'gdrive'
         except Exception as e:
-            st.error(f"Failed to load familiarization videos from Google Drive: {e}")
+            st.error(f"Die Übungsvideos konnten nicht geladen werden: {e}")
             print(f"[ERROR] Google Drive error: {e}")
             all_videos = []
     else:
@@ -258,12 +250,12 @@ def initialize_familiarization(config):
             st.session_state.familiarization_path = familiarization_path
             st.session_state.familiarization_video_source = 'local'
         except FileNotFoundError:
-            st.error(f"Familiarization video directory not found: {familiarization_path}")
+            st.error(f"Ordner mit Übungsvideos nicht gefunden: {familiarization_path}")
             print(f"[ERROR] Directory not found: {familiarization_path}")
             print(f"[INFO] Current working directory: {os.getcwd()}")
             all_videos = []
         except Exception as e:
-            st.error(f"Error loading familiarization videos: {e}")
+            st.error(f"Fehler beim Laden der Übungsvideos: {e}")
             print(f"[ERROR] Error loading videos from {familiarization_path}: {e}")
             all_videos = []
 
@@ -286,11 +278,11 @@ def _resolve_famil_video_path(video_filename):
         video_file_path = get_video_path(video_filename, folder_id)
 
         if not video_file_path:
-            st.error(f"⚠️ Failed to load familiarization video from Google Drive: {video_filename}")
-            st.warning("This video could not be loaded due to a network error. You can skip this video and continue.")
+            st.error(f"⚠️ Das Übungsvideo konnte nicht geladen werden: {video_filename}")
+            st.warning("Das Video konnte wegen eines Netzwerkfehlers nicht geladen werden. Sie können es überspringen und fortfahren.")
             col1, col2, col3 = st.columns([1, 1, 1])
             with col2:
-                if st.button("Skip to Next Video", use_container_width=True, type="primary"):
+                if st.button("Zum nächsten Video", use_container_width=True, type="primary"):
                     st.session_state.familiarization_video_index = st.session_state.get('familiarization_video_index', 0) + 1
                     st.session_state.current_famil_screen = 'video'
                     st.rerun()
@@ -307,7 +299,7 @@ def display_famil_video_screen(video_filename, config):
     current_index = st.session_state.familiarization_video_index
     total_videos = len(st.session_state.familiarization_videos)
 
-    st.info(f"🎯 **Familiarization Trial — Video {current_index + 1} of {total_videos}**. These ratings will not be saved.")
+    st.info(f"🎯 **Übung: Video {current_index + 1} von {total_videos}**. Diese Bewertungen werden nicht gespeichert.")
 
     video_path, resolved_filename = _resolve_famil_video_path(video_filename)
     if video_path is None:
@@ -328,7 +320,7 @@ def display_famil_video_screen(video_filename, config):
     st.markdown("---")
     col1, col2, col3 = st.columns([1, 1, 1])
     with col3:
-        if st.button("Continue to Rating ▶️", use_container_width=True, type="primary"):
+        if st.button("Weiter zur Bewertung ▶️", use_container_width=True, type="primary"):
             st.session_state.current_famil_screen = 'rating'
             st.rerun()
 
@@ -339,7 +331,7 @@ def display_famil_rating_screen(video_filename, config):
     current_index = st.session_state.familiarization_video_index
     total_videos = len(st.session_state.familiarization_videos)
 
-    st.info(f"🎯 **Familiarization Rating {current_index + 1} of {total_videos}**. These ratings will not be saved.")
+    st.info(f"🎯 **Übung: Bewertung {current_index + 1} von {total_videos}**. Diese Bewertungen werden nicht gespeichert.")
 
     scale_values = display_video_rating_interface(
         video_filename=video_filename,
@@ -364,16 +356,16 @@ def display_famil_rating_screen(video_filename, config):
     col1, col2, col3 = st.columns([1, 1, 1])
 
     with col1:
-        if st.button("◀️ Back to Video", use_container_width=True):
+        if st.button("◀️ Zurück zum Video", use_container_width=True):
             st.session_state.current_famil_screen = 'video'
             st.rerun()
 
     with col3:
-        if st.button("Continue ▶️", use_container_width=True, type="primary"):
+        if st.button("Weiter ▶️", use_container_width=True, type="primary"):
             validation_errors = _validate_familiarization_ratings(scale_values)
 
             if validation_errors:
-                st.error("⚠️ Please complete the required ratings:")
+                st.error("⚠️ Bitte vervollständigen Sie Ihre Bewertung:")
                 for error in validation_errors:
                     st.warning(error)
                 st.stop()
@@ -396,7 +388,7 @@ def display_familiarization_interface(video_filename, config):
     def show_familiarization_header():
         current_index = st.session_state.familiarization_video_index
         total_videos = len(st.session_state.familiarization_videos)
-        st.info(f"🎯 **Familiarization Trial** - **Video {current_index + 1} of {total_videos}**. These ratings will not be saved.")
+        st.info(f"🎯 **Übung: Video {current_index + 1} von {total_videos}**. Diese Bewertungen werden nicht gespeichert.")
 
     # Use shared display function
     scale_values = display_video_rating_interface(
@@ -423,7 +415,7 @@ def display_familiarization_interface(video_filename, config):
     col1, col2, col3 = st.columns([1, 1, 1])
 
     with col1:
-        if st.button("◀️ Back to Questionnaire", use_container_width=True):
+        if st.button("◀️ Zurück zum Fragebogen", use_container_width=True):
             if st.session_state.get('confirm_back_famil', False):
                 st.session_state.page = 'questionnaire'
                 st.session_state.user_id_confirmed = False
@@ -431,14 +423,14 @@ def display_familiarization_interface(video_filename, config):
                 st.rerun()
             else:
                 st.session_state.confirm_back_famil = True
-                st.warning("⚠️ Click again to confirm.")
+                st.warning("⚠️ Bitte klicken Sie zur Bestätigung erneut.")
 
     with col3:
-        if st.button("Continue ▶️", use_container_width=True, type="primary"):
+        if st.button("Weiter ▶️", use_container_width=True, type="primary"):
             validation_errors = _validate_familiarization_ratings(scale_values)
 
             if validation_errors:
-                st.error("⚠️ Please complete the required ratings:")
+                st.error("⚠️ Bitte vervollständigen Sie Ihre Bewertung:")
                 for error in validation_errors:
                     st.warning(error)
                 st.stop()

@@ -21,17 +21,17 @@ def show():
     col1, col2, col3 = st.columns([1, 1, 1])
 
     with col1:
-        if st.button("◀️ Back to Questionnaire", use_container_width=True):
+        if st.button("◀️ Zurück zum Fragebogen", use_container_width=True):
             if st.session_state.get('confirm_back_post_famil', False):
                 st.session_state.page = 'questionnaire'
                 st.session_state.user_id_confirmed = False
                 st.rerun()
             else:
                 st.session_state.confirm_back_post_famil = True
-                st.warning("⚠️ Click again to confirm.")
+                st.warning("⚠️ Bitte klicken Sie zur Bestätigung erneut.")
 
     with col3:
-        if st.button("Begin Main Rating Task ▶️", use_container_width=True, type="primary"):
+        if st.button("Bewertung starten ▶️", use_container_width=True, type="primary"):
             st.session_state.page = 'videoplayer'
             st.session_state.confirm_back_post_famil = False
             st.rerun()

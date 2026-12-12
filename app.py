@@ -1,5 +1,5 @@
 """
-Creativity Rating App - Streamlit Version
+Football Action Rating App - Streamlit Version
 
 Main application file with navigation and session state management.
 """
@@ -34,10 +34,16 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-        [data-testid="collapsedControl"] {
+        [data-testid="collapsedControl"],
+        [data-testid="stExpandSidebarButton"],
+        [data-testid="stToolbar"] {
             display: none;
         }
         section[data-testid="stSidebar"] {
+            display: none;
+        }
+        /* Streamlit's built-in English hint "Press Enter to submit form" */
+        [data-testid="InputInstructions"] {
             display: none;
         }
     </style>
@@ -70,7 +76,7 @@ def init_session_state():
     if 'config' not in st.session_state:
         st.session_state.config = _early_config if _early_config else None
         if not st.session_state.config:
-            st.error("Failed to load configuration. Please check config/config.yaml.")
+            st.error("Die Konfiguration konnte nicht geladen werden. Bitte wenden Sie sich an die Studienleitung.")
 
     if 'page' not in st.session_state:
         st.session_state.page = get_starting_page(st.session_state.config)
@@ -134,6 +140,10 @@ elif current_page == 'videoplayer':
     import pages.videoplayer as videoplayer
     videoplayer.show()
 
+elif current_page == 'debriefing':
+    import pages.debriefing as debriefing
+    debriefing.show()
+
 else:
-    st.error(f"Unknown page: {current_page}")
-    st.button("Go to Welcome", on_click=lambda: navigate_to('welcome'))
+    st.error(f"Unbekannte Seite: {current_page}")
+    st.button("Zur Startseite", on_click=lambda: navigate_to('welcome'))

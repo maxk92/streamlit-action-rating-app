@@ -18,9 +18,12 @@ def _render_scale_widget(scale_config, unique_key):
 
     if scale_type == 'discrete':
         values = scale_config.get('values', [1, 2, 3, 4, 5, 6, 7])
+        # Bipolar scales: show the sign of positive values as well (+1, +2, ...)
+        bipolar = any(v < 0 for v in values if isinstance(v, (int, float)))
         return st.pills(
             label=title,
             options=values,
+            format_func=lambda v: (f"{v:+d}" if bipolar and isinstance(v, int) and v else str(v)).replace('-', '−'),
             key=unique_key,
             label_visibility="collapsed",
             width="stretch"
@@ -51,12 +54,17 @@ def _render_scale_widget(scale_config, unique_key):
         result = st.text_input(
             label=title,
             key=unique_key,
-            placeholder="Enter your response...",
+            placeholder="Ihre Antwort ...",
             label_visibility="collapsed"
         )
         return result if result else None
 
     return None
+
+
+def _metadata_value(field_config, value):
+    """Text shown for a metadata value (optional value_labels mapping from the config)."""
+    return (field_config.get('value_labels') or {}).get(value, value)
 
 
 def _show_metadata_bar(config, action_id, metadata):
@@ -77,7 +85,7 @@ def _show_metadata_bar(config, action_id, metadata):
             column = field_config.get('column', '')
             if column and column in row.columns:
                 with cols[idx]:
-                    st.metric(label, row[column].values[0])
+                    st.metric(label, _metadata_value(field_config, row[column].values[0]))
 
     st.markdown("---")
 
@@ -123,16 +131,16 @@ def display_rating_scales_only(video_filename, rating_scales, key_prefix, action
     if show_not_recognized:
         button_key = f"not_recognized_{action_id}" if action_id else f"not_recognized_{video_filename}"
         action_not_recognized = st.button(
-            "⚠️ Action not recognized",
+            "⚠️ Aktion nicht erkennbar",
             type="primary",
             key=button_key,
-            help="Check this if you cannot identify or rate this action",
+            help="Klicken Sie hier, wenn Sie die Aktion nicht erkennen oder nicht bewerten können.",
             use_container_width=True
         )
 
     st.markdown("---")
 
-    rating_heading = settings.get('rating_section_heading', 'Please rate the action on the following dimensions:')
+    rating_heading = settings.get('rating_section_heading', 'Bitte bewerten Sie diese Aktion:')
     st.markdown(f"### {rating_heading}")
 
     scale_values = {}
@@ -149,7 +157,7 @@ def display_rating_scales_only(video_filename, rating_scales, key_prefix, action
             else f"{key_prefix}{video_filename}_{title}"
         )
 
-        req_marker = '*(required)*' if required and not action_not_recognized else ''
+        req_marker = '*(Pflichtfeld)*' if required and not action_not_recognized else ''
 
         if not has_labels:
             # Side-by-side: title left, widget right
@@ -241,7 +249,7 @@ def display_video_rating_interface(
 
                     if column and column in row.columns:
                         with cols[idx]:
-                            st.metric(label, row[column].values[0])
+                            st.metric(label, _metadata_value(field_config, row[column].values[0]))
 
         st.markdown("---")
 
@@ -294,9 +302,9 @@ def display_video_rating_interface(
                     st.pyplot(fig)
                     plt.close(fig)
                 except Exception as e:
-                    st.error(f"Failed to generate pitch visualization: {e}")
+                    st.error(f"Das Spielfeld konnte nicht dargestellt werden: {e}")
             else:
-                st.info("No metadata available for this video")
+                st.info("Für dieses Video sind keine Angaben verfügbar.")
 
     else:
         video_file = os.path.join(video_path, video_filename)
@@ -311,17 +319,17 @@ def display_video_rating_interface(
     if show_not_recognized:
         button_key = f"not_recognized_{action_id}" if action_id else f"not_recognized_{video_filename}"
         action_not_recognized = st.button(
-            "⚠️ Action not recognized",
+            "⚠️ Aktion nicht erkennbar",
             type="primary",
             key=button_key,
-            help="Check this if you cannot identify or rate this action",
+            help="Klicken Sie hier, wenn Sie die Aktion nicht erkennen oder nicht bewerten können.",
             use_container_width=True
         )
 
     st.markdown("---")
 
     # Rating scales
-    rating_heading = settings.get('rating_section_heading', 'Please rate the action on the following dimensions:')
+    rating_heading = settings.get('rating_section_heading', 'Bitte bewerten Sie diese Aktion:')
     st.markdown(f"### {rating_heading}")
 
     scale_values = {}
@@ -333,7 +341,7 @@ def display_video_rating_interface(
         label_high = scale_config.get('label_high', '')
         required = scale_config.get('required_to_proceed', True)
 
-        st.markdown(f"**{title}** {'*(required)*' if required and not action_not_recognized else ''}")
+        st.markdown(f"**{title}** {'*(Pflichtfeld)*' if required and not action_not_recognized else ''}")
 
         col_low, col_scale, col_high = st.columns([1, 3, 1])
 

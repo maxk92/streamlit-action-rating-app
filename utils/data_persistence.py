@@ -10,6 +10,7 @@ from utils.gsheets_manager import (
     append_rating_to_gsheets,
     get_rated_videos_for_user_from_gsheets,
     append_user_to_gsheets,
+    read_ratings_from_gsheets,
     user_exists_in_gsheets
 )
 
@@ -98,12 +99,18 @@ def save_rating(user_id, action_id, scale_values):
     action_not_recognized = scale_values.get('_action_not_recognized', False)
     rating_data['action_not_recognized'] = action_not_recognized
 
+    # Optional column names from rating_scales.yaml (title -> field_name)
+    field_names = {
+        scale.get('title'): scale.get('field_name')
+        for scale in st.session_state.get('rating_scales', [])
+    }
+
     # Add each scale's value (skip internal keys starting with _)
     for title, value in scale_values.items():
         if title.startswith('_'):
             continue  # Skip internal keys like _action_not_recognized
-        # Use title as key (sanitized for JSON compatibility)
-        key = title.lower().replace(' ', '_')
+        # Use field_name if given, else the title (sanitized for JSON compatibility)
+        key = field_names.get(title) or title.lower().replace(' ', '_')
         rating_data[key] = value
 
     # Attach device info fields if available
@@ -149,6 +156,71 @@ def save_rating(user_id, action_id, scale_values):
     else:
         print(f"[ERROR] CRITICAL: All storage methods failed for {user_id}_{action_id}")
         return False
+
+def save_debriefing(user_id, event, completed_all_clips=None, data_use_allowed=None):
+    """
+    Append one debriefing record for a rater (worksheet "debriefing" and/or
+    user_debriefing/<user_id>.json, depending on storage_mode).
+
+    Parameters:
+    - event: "opened" (debriefing page shown) or "decision" (data use answered)
+    - completed_all_clips: True if all clips were rated, False if stopped early, None if unknown
+    - data_use_allowed: True/False for "decision". The latest decision of a rater counts.
+
+    Returns:
+    - True if at least one save method successful, False if all fail
+    """
+    def text(value):
+        return '' if value is None else ('yes' if value else 'no')
+
+    record = {
+        'user_id': user_id,
+        'event': event,
+        'completed_all_clips': text(completed_all_clips),
+        'data_use_allowed': text(data_use_allowed),
+    }
+    config = st.session_state.get('config', {})
+    storage_mode = config.get('settings', {}).get('storage_mode', 'both')
+    success = False
+
+    if storage_mode in ['online', 'both']:
+        success = append_rating_to_gsheets(record, worksheet="debriefing")
+
+    if storage_mode in ['local', 'both']:
+        try:
+            os.makedirs('user_debriefing', exist_ok=True)
+            path = os.path.join('user_debriefing', f"{user_id.upper()}.json")
+            records = []
+            if os.path.exists(path):
+                with open(path, 'r') as f:
+                    records = json.load(f)
+            records.append({**record, 'timestamp': datetime.now().isoformat()})
+            with open(path, 'w') as f:
+                json.dump(records, f, indent=2)
+            success = True
+        except Exception as e:
+            print(f"[WARNING] Local JSON write failed for debriefing: {e}")
+
+    if not success:
+        print(f"[ERROR] CRITICAL: Debriefing record not saved for {user_id} ({event})")
+    return success
+
+def has_been_debriefed(user_id):
+    """
+    Check if a rater has already seen the debriefing (case-insensitive).
+    Debriefed raters know the aim of the study and must not rate further clips.
+    """
+    if os.path.exists(os.path.join('user_debriefing', f"{user_id.upper()}.json")):
+        return True
+
+    config = st.session_state.get('config', {})
+    if config.get('settings', {}).get('storage_mode', 'both') == 'local':
+        return False
+
+    df = read_ratings_from_gsheets(worksheet="debriefing")
+    if df.empty or 'user_id' not in df.columns:
+        return False
+    return user_id.upper() in df['user_id'].astype(str).str.upper().values
 
 def get_all_existing_user_ids():
     """

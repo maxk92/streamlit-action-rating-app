@@ -2,7 +2,7 @@
 # App metadata (used in browser tab and page header)
 # ============================================================
 app:
-  title: "Pass Effectiveness Rating Study"
+  title: "Studie zur Bewertung von Fußballaktionen"
   icon: "football"  # emoji or leave empty
 
 # ============================================================
@@ -14,10 +14,15 @@ paths:
   # - "gdrive": Download from Google Drive (file ID set in .streamlit/secrets.toml as gdrive.metadata_file_id)
   #   metadata_path is still required in both modes to determine the file extension (.duckdb or .csv)
   metadata_source: "local"
-  metadata_path: "data/stimuli_metadata.csv"  # TODO (task 2): 50 stimuli + 3 practice passes, one row per event id
+  metadata_path: "data/stimuli_metadata.csv"  # events of all pass/shot candidate + selected pairs and the local test clips; trim to the final stimuli later
 
   # Participant information / consent PDF (shown on the consent page)
-  consent_pdf_path: "data/consent.pdf"  # TODO: add consent / participant information PDF
+  # Source: docs/ethics/Teilnehmerinformation_Einwilligung_Entwurf.docx (draft with open [TODO] fields)
+  consent_pdf_path: "data/consent.pdf"
+
+  # Debriefing PDF (download on the debriefing page after the rating)
+  # Source: docs/ethics/Debriefing_Entwurf.docx (draft with open [TODO] fields)
+  debriefing_pdf_path: "data/debriefing.pdf"
 
   # Video source: "local" or "gdrive"
   # - "local": Load videos from local filesystem (video_path)
@@ -53,7 +58,7 @@ settings:
 
   # --- Rating interface ---
   display_mode: "combined"  # "combined" = video + scales together; "separate" = video screen then rating screen
-  rating_section_heading: "Please rate the effectiveness of this pass:"
+  rating_section_heading: "Bitte bewerten Sie diese Aktion:"
   show_action_not_recognized: true  # Show the "Action not recognized" button
 
   # --- Pitch visualization (used when display_pitch: true) ---
@@ -68,21 +73,22 @@ settings:
   video_pitch_column_ratio: [55, 45]  # Column width ratio [video, pitch]
 
   # --- Metadata columns to display above the video ---
+  # No team or player name on purpose (the banner with the teams is blurred as well).
+  # value_labels (optional): display text per raw value in the column
   metadata_to_show:
-    - label: "Team"
-      column: "team"
-    - label: "Player"
-      column: "player"
-    - label: "Jersey #"
+    - label: "Aktion"
+      column: "type"
+      value_labels:
+        Pass: "Pass"
+        Shot: "Torschuss"
+    - label: "Trikotnummer"
       column: "jersey_number"
-    - label: "Body Part"
-      column: "bodypart"
 
   # --- Familiarization ---
   enable_familiarization: true   # Set to false to skip all familiarization screens
 
   # --- Video selection ---
-  number_of_videos: null  # null = all 50 stimuli per rater, in random order
+  number_of_videos: null  # null = all stimuli per rater (60 passes + 60 shots), in random order
 
   # Stratified sampling (optional — leave commented out for simple random sampling)
   #variables_for_stratification:

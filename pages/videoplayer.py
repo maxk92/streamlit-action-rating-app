@@ -158,7 +158,7 @@ def display_video_with_mode(video_file_path, playback_mode='loop'):
     # For Google Drive videos, video_file_path will be a temp path that already exists
     # For local videos, check if file exists
     if not os.path.exists(video_file_path):
-        st.error(f"Video file not found: {video_file_path}")
+        st.error(f"Videodatei nicht gefunden: {video_file_path}")
         return
 
     if playback_mode == 'loop':
@@ -183,7 +183,7 @@ def display_video_with_mode(video_file_path, playback_mode='loop'):
                 onended="this.pause();"
             >
                 <source src="data:video/mp4;base64,{video_base64}" type="video/mp4">
-                Your browser does not support the video tag.
+                Ihr Browser unterstützt die Videowiedergabe nicht.
             </video>
         </div>
         <style>
@@ -209,16 +209,25 @@ def show():
     config = st.session_state.config
 
     if not config:
-        st.error("Configuration not loaded. Please restart the application.")
+        st.error("Die Konfiguration wurde nicht geladen. Bitte starten Sie die Anwendung neu.")
         return
 
     # Initialize video player state
     if 'video_initialized' not in st.session_state:
         initialize_video_player(config)
 
+    # No clips found at all (e.g. network error). This must not look like a finished
+    # session, because the debriefing reveals the aim and ends the participation.
+    if st.session_state.get('video_load_failed', False):
+        st.error("⚠️ Die Videos konnten nicht geladen werden. Bitte versuchen Sie es erneut oder wenden Sie sich an die Studienleitung.")
+        if st.button("Erneut versuchen", type="primary"):
+            del st.session_state['video_initialized']
+            st.rerun()
+        return
+
     # Check if there are videos to rate
     if not st.session_state.get('videos_to_rate'):
-        show_completion_message()
+        go_to_debriefing(completed=True)
         return
 
     # Load current video
@@ -226,7 +235,7 @@ def show():
     videos = st.session_state.videos_to_rate
 
     if current_video_index >= len(videos):
-        show_completion_message()
+        go_to_debriefing(completed=True)
         return
 
     current_video = videos[current_video_index]
@@ -295,7 +304,7 @@ def initialize_video_player(config):
             st.session_state.gdrive_folder_id = folder_id
             st.session_state.video_source = 'gdrive'
         except Exception as e:
-            st.error(f"Failed to load videos from Google Drive: {e}")
+            st.error(f"Die Videos konnten nicht geladen werden: {e}")
             print(f"[ERROR] Google Drive error: {e}")
             all_videos = []
     else:
@@ -306,8 +315,10 @@ def initialize_video_player(config):
             st.session_state.video_path = video_path
             st.session_state.video_source = 'local'
         except FileNotFoundError:
-            st.error(f"Video directory not found: {video_path}")
+            st.error(f"Videoordner nicht gefunden: {video_path}")
             all_videos = []
+
+    st.session_state.video_load_failed = not all_videos
 
     # Filter out videos already rated by this user
     videos_rated_by_user = get_rated_videos_for_user(user.user_id)
@@ -400,11 +411,11 @@ def _resolve_video_path(video_filename):
         video_file_path = get_video_path(video_filename, folder_id)
 
         if not video_file_path:
-            st.error(f"⚠️ Failed to load video from Google Drive: {video_filename}")
-            st.warning("This video could not be loaded due to a network error. You can skip this video and continue.")
+            st.error(f"⚠️ Das Video konnte nicht geladen werden: {video_filename}")
+            st.warning("Das Video konnte wegen eines Netzwerkfehlers nicht geladen werden. Sie können es überspringen und fortfahren.")
             col1, col2, col3 = st.columns([1, 1, 1])
             with col2:
-                if st.button("Skip to Next Video", use_container_width=True, type="primary"):
+                if st.button("Zum nächsten Video", use_container_width=True, type="primary"):
                     st.session_state.current_video_index = st.session_state.get('current_video_index', 0) + 1
                     st.session_state.current_screen = 'video'
                     st.rerun()
@@ -422,7 +433,7 @@ def display_video_screen(action_id, video_filename, config):
     current_index = st.session_state.get('current_video_index', 0)
     total = len(st.session_state.videos_to_rate)
 
-    st.info(f"**Video {current_index + 1} of {total}** — Watch carefully before rating.")
+    st.info(f"**Video {current_index + 1} von {total}**: Bitte sehen Sie sich den Clip aufmerksam an.")
 
     video_path, resolved_filename = _resolve_video_path(video_filename)
     if video_path is None:
@@ -442,8 +453,10 @@ def display_video_screen(action_id, video_filename, config):
 
     st.markdown("---")
     col1, col2, col3 = st.columns([1, 1, 1])
+    with col1:
+        end_participation_button()
     with col3:
-        if st.button("Continue to Rating ▶️", use_container_width=True, type="primary"):
+        if st.button("Weiter zur Bewertung ▶️", use_container_width=True, type="primary"):
             st.session_state.current_screen = 'rating'
             st.rerun()
 
@@ -455,7 +468,7 @@ def display_rating_screen(action_id, video_filename, config):
     total = len(st.session_state.videos_to_rate)
     user = st.session_state.user
 
-    st.info(f"**Rating {current_index + 1} of {total}**")
+    st.info(f"**Bewertung {current_index + 1} von {total}**")
 
     scale_values = display_video_rating_interface(
         video_filename=video_filename,
@@ -477,35 +490,35 @@ def display_rating_screen(action_id, video_filename, config):
             st.session_state.confirm_back = False
             st.rerun()
         else:
-            st.error("❌ Failed to save rating. Please try again.")
+            st.error("❌ Die Bewertung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.")
         return
 
     st.markdown("---")
     col1, col2, col3 = st.columns([1, 1, 1])
 
     with col1:
-        if st.button("◀️ Back to Video", use_container_width=True):
+        if st.button("◀️ Zurück zum Video", use_container_width=True):
             st.session_state.current_screen = 'video'
             st.rerun()
 
     with col3:
-        if st.button("Submit Rating ▶️", use_container_width=True, type="primary"):
+        if st.button("Bewertung abgeben ▶️", use_container_width=True, type="primary"):
             validation_errors = _validate_ratings(scale_values)
 
             if validation_errors:
-                st.error("⚠️ Please complete the required ratings:")
+                st.error("⚠️ Bitte vervollständigen Sie Ihre Bewertung:")
                 for error in validation_errors:
                     st.warning(error)
                 st.stop()
 
             if save_rating(user.user_id, action_id, scale_values):
-                st.success("✅ Rating saved successfully!")
+                st.success("✅ Bewertung gespeichert!")
                 st.session_state.current_video_index += 1
                 st.session_state.current_screen = 'video'
                 st.session_state.confirm_back = False
                 st.rerun()
             else:
-                st.error("❌ Failed to save rating. Please try again.")
+                st.error("❌ Die Bewertung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.")
 
 
 def display_rating_interface(action_id, video_filename, config):
@@ -539,7 +552,7 @@ def display_rating_interface(action_id, video_filename, config):
             st.session_state.confirm_back = False
             st.rerun()
         else:
-            st.error("❌ Failed to save rating. Please try again.")
+            st.error("❌ Die Bewertung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.")
         return
 
     st.markdown("---")
@@ -548,30 +561,22 @@ def display_rating_interface(action_id, video_filename, config):
     col1, col2, col3 = st.columns([1, 1, 1])
 
     with col1:
-        if st.button("◀️ Back to Questionnaire", use_container_width=True):
-            if st.session_state.get('confirm_back', False):
-                st.session_state.page = 'questionnaire'
-                st.session_state.user_id_confirmed = False
-                st.session_state.video_initialized = False
-                st.rerun()
-            else:
-                st.session_state.confirm_back = True
-                st.warning("⚠️ Click again to confirm. Unsaved ratings will be lost.")
+        end_participation_button()
 
     with col3:
-        if st.button("Submit Rating ▶️", use_container_width=True, type="primary"):
+        if st.button("Bewertung abgeben ▶️", use_container_width=True, type="primary"):
             # Validate ratings
             validation_errors = _validate_ratings(scale_values)
 
             if validation_errors:
-                st.error("⚠️ Please complete the required ratings:")
+                st.error("⚠️ Bitte vervollständigen Sie Ihre Bewertung:")
                 for error in validation_errors:
                     st.warning(error)
                 st.stop()
 
             # Save rating
             if save_rating(user.user_id, action_id, scale_values):
-                st.success("✅ Rating saved successfully!")
+                st.success("✅ Bewertung gespeichert!")
 
                 # Move to next video
                 st.session_state.current_video_index += 1
@@ -580,7 +585,7 @@ def display_rating_interface(action_id, video_filename, config):
                 # Clear scale values for next video
                 st.rerun()
             else:
-                st.error("❌ Failed to save rating. Please try again.")
+                st.error("❌ Die Bewertung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.")
 
 def _validate_ratings(scale_values):
     """
@@ -605,7 +610,7 @@ def _validate_ratings(scale_values):
     ]
 
     if missing_scales:
-        errors.append(f"Required fields: {', '.join(missing_scales)}")
+        errors.append(f"Es fehlt noch: {', '.join(missing_scales)}")
 
     # Check group requirements
     group_requirements = st.session_state.get('group_requirements', {})
@@ -659,29 +664,29 @@ def _validate_ratings(scale_values):
                 errors.append(error_msg)
             else:
                 errors.append(
-                    f"Group '{group_title}': Please rate at least {required_count} emotions "
-                    f"(currently {changed_count}/{required_count})"
+                    f"Gruppe „{group_title}“: Bitte bewerten Sie mindestens {required_count} Skalen "
+                    f"(aktuell {changed_count}/{required_count})"
                 )
 
     return errors
 
-def show_completion_message():
-    """Display message when all videos have been rated."""
-    config = st.session_state.get('config', {}) or {}
-    page_cfg = config.get('pages', {}).get('completion', {})
-    heading = page_cfg.get('heading', '🎉 All Done!')
-    body = page_cfg.get('body', 'Thank you for your participation!')
+def go_to_debriefing(completed):
+    """Leave the rating for the debriefing page. There is no way back to the rating."""
+    st.session_state.completed_all_clips = completed
+    st.session_state.page = 'debriefing'
+    st.rerun()
 
-    st.title(heading)
-    st.success(body)
 
-    st.markdown("---")
-
-    col1, col2, col3 = st.columns([1, 1, 1])
-
-    with col1:
-        if st.button("◀️ Back to Questionnaire", use_container_width=True):
-            st.session_state.page = 'questionnaire'
-            st.session_state.user_id_confirmed = False
-            st.session_state.video_initialized = False
-            st.rerun()
+def end_participation_button():
+    """Button to stop early (two clicks), so that people who stop are debriefed too."""
+    if st.button("Teilnahme beenden", use_container_width=True):
+        if st.session_state.get('confirm_back', False):
+            go_to_debriefing(completed=False)
+        else:
+            st.session_state.confirm_back = True
+            st.warning(
+                "⚠️ Möchten Sie die Teilnahme endgültig beenden? Sie können danach keine weiteren Clips bewerten. "
+                "Klicken Sie zur Bestätigung erneut.\n\n"
+                "Wenn Sie nur eine Pause machen möchten, schließen Sie einfach das Fenster und melden Sie sich später "
+                f"mit Ihrer Teilnahme-ID **{st.session_state.user.user_id}** wieder an."
+            )

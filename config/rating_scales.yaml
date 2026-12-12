@@ -25,6 +25,7 @@
 # - active: true/false - whether to display this scale
 # - type: "discrete", "slider", or "text"
 # - title: the name of the scale shown to users
+# - field_name: (optional) column name in the saved data (default: title in lower case)
 # - label_low: label shown at the low end of the scale
 # - label_high: label shown at the high end of the scale
 # - values: (for discrete type only) list of discrete values to display [e.g., [1,2,3,4,5,6,7] or [-2,-1,0,1,2]]
@@ -43,12 +44,23 @@
   #  label_low: ""
   #  label_high: ""
 
-  # Study scale: single symmetric effectiveness rating (exposé §5.2).
-  # 0 = neutral, expected standard action; negative = pass hurts the own team.
+  # Study scales (both 6-point, decided 2026-12-12)
+  # Wert: bipolar, without 0, so raters have to decide between negative and positive.
   - active: true
     type: "discrete"
-    title: "Effectiveness"
-    label_low: "very ineffective"
-    label_high: "very effective"
-    values: [-3, -2, -1, 0, 1, 2, 3]
+    title: "Wert"
+    field_name: "wert"
+    label_low: "sehr negativ"
+    label_high: "sehr positiv"
+    values: [-3, -2, -1, 1, 2, 3]
+    required_to_proceed: true
+
+  # Ästhetik: unipolar
+  - active: true
+    type: "discrete"
+    title: "Ästhetik"
+    field_name: "aesthetik"
+    label_low: "gar nicht ästhetisch"
+    label_high: "sehr ästhetisch"
+    values: [1, 2, 3, 4, 5, 6]
     required_to_proceed: true
