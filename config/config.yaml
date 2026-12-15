@@ -14,15 +14,11 @@ paths:
   # - "gdrive": Download from Google Drive (file ID set in .streamlit/secrets.toml as gdrive.metadata_file_id)
   #   metadata_path is still required in both modes to determine the file extension (.duckdb or .csv)
   metadata_source: "local"
-  metadata_path: "data/stimuli_metadata.csv"  # events of all pass/shot candidate + selected pairs and the local test clips; trim to the final stimuli later
+  metadata_path: "data/stimuli_metadata.csv"  # events of the pass candidate + selected pairs and the local test clips; trim to the final stimuli later
 
   # Participant information / consent PDF (shown on the consent page)
   # Source: docs/ethics/Teilnehmerinformation_Einwilligung_Entwurf.docx (draft with open [TODO] fields)
   consent_pdf_path: "data/consent.pdf"
-
-  # Debriefing PDF (download on the debriefing page after the rating)
-  # Source: docs/ethics/Debriefing_Entwurf.docx (draft with open [TODO] fields)
-  debriefing_pdf_path: "data/debriefing.pdf"
 
   # Video source: "local" or "gdrive"
   # - "local": Load videos from local filesystem (video_path)
@@ -63,6 +59,7 @@ settings:
 
   # --- Pitch visualization (used when display_pitch: true) ---
   pitch_type: "statsbomb"   # mplsoccer pitch type
+  pitch_use_video_coordinates: true  # plot *_video columns (orientation as in the broadcast) when present
   pitch_color: "grass"      # pitch background color
   pitch_arrow_color: "blue"
   pitch_arrow_width: 2
@@ -75,12 +72,10 @@ settings:
   # --- Metadata columns to display above the video ---
   # No team or player name on purpose (the banner with the teams is blurred as well).
   # value_labels (optional): display text per raw value in the column
+  # The competition is shown on purpose: raters should know whether a clip is from women's or men's football.
   metadata_to_show:
-    - label: "Aktion"
-      column: "type"
-      value_labels:
-        Pass: "Pass"
-        Shot: "Torschuss"
+    - label: "Wettbewerb"
+      column: "competition_label"   # written by scripts/06_export_stimuli_metadata.py
     - label: "Trikotnummer"
       column: "jersey_number"
 
@@ -88,7 +83,7 @@ settings:
   enable_familiarization: true   # Set to false to skip all familiarization screens
 
   # --- Video selection ---
-  number_of_videos: null  # null = all stimuli per rater (60 passes + 60 shots), in random order
+  number_of_videos: null  # null = all stimuli per rater (30 pass pairs = 60 clips), in random order
 
   # Stratified sampling (optional — leave commented out for simple random sampling)
   #variables_for_stratification:

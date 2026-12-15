@@ -6,14 +6,16 @@ hardcoding page names, so that skipped pages are transparently bypassed.
 """
 
 
-# Ordered main page sequence. Familiarization sub-pages (familiarization,
+# Ordered main page sequence up to the rating. Familiarization sub-pages (familiarization,
 # post_familiarization) are managed internally by their own pages and are
-# not part of the linear back/forward chain.
+# not part of the linear back/forward chain. After the rating the videoplayer
+# leads to 'pre_questionnaire' and 'questionnaire' (unless skipped) and then to 'debriefing'; only
+# 'pre_questionnaire' offers a way back to the rating (if clips are left).
 _SEQUENCE = [
     'welcome',
     'login',
     'consent',
-    'questionnaire',
+    'user_id',
     'pre_familiarization',
     'videoplayer',
 ]
@@ -26,7 +28,7 @@ def _active_pages(config):
         'welcome':            not s.get('skip_welcome', False),
         'login':              not s.get('skip_login', False),
         'consent':            not s.get('skip_consent', False),
-        'questionnaire':      not s.get('skip_questionnaire', False),
+        'user_id':            True,
         'pre_familiarization': s.get('enable_familiarization', False),
         'videoplayer':        True,
     }

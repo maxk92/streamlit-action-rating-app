@@ -13,7 +13,8 @@ from io import BytesIO
 from utils.config_loader import load_rating_scales
 from utils.data_persistence import save_rating, get_rated_videos_for_user
 from utils.video_rating_display import display_video_rating_interface
-from utils.gdrive_manager import get_all_video_filenames, get_video_path, download_file_to_temp
+from utils.gdrive_manager import get_all_video_filenames, get_video_path
+from utils.metadata import load_metadata
 
 def stratified_sample_videos(videos_to_rate, df_metadata, number_of_videos, strat_config):
     """
@@ -217,7 +218,7 @@ def show():
         initialize_video_player(config)
 
     # No clips found at all (e.g. network error). This must not look like a finished
-    # session, because the debriefing reveals the aim and ends the participation.
+    # session, because the questionnaire and the debriefing end the participation.
     if st.session_state.get('video_load_failed', False):
         st.error("⚠️ Die Videos konnten nicht geladen werden. Bitte versuchen Sie es erneut oder wenden Sie sich an die Studienleitung.")
         if st.button("Erneut versuchen", type="primary"):
@@ -227,7 +228,7 @@ def show():
 
     # Check if there are videos to rate
     if not st.session_state.get('videos_to_rate'):
-        go_to_debriefing(completed=True)
+        finish_rating(completed=True)
         return
 
     # Load current video
@@ -235,7 +236,7 @@ def show():
     videos = st.session_state.videos_to_rate
 
     if current_video_index >= len(videos):
-        go_to_debriefing(completed=True)
+        finish_rating(completed=True)
         return
 
     current_video = videos[current_video_index]
@@ -272,26 +273,8 @@ def initialize_video_player(config):
     ]
 
     # Get configuration
-    metadata_path = config['paths'].get('metadata_path', '')
-    metadata_source = config['paths'].get('metadata_source', 'local')
     video_source = config['paths'].get('video_source', 'local')
     min_ratings_per_video = config['settings']['min_ratings_per_video']
-
-    # Download metadata from Google Drive if configured
-    if metadata_source == 'gdrive' and metadata_path:
-        try:
-            filename = os.path.basename(metadata_path)
-            file_id = st.secrets["gdrive"]["metadata_file_id"]
-            temp_path = download_file_to_temp(file_id, filename)
-            if temp_path:
-                metadata_path = temp_path
-                print(f"[INFO] Metadata downloaded from Google Drive: {filename}")
-            else:
-                print("[ERROR] Failed to download metadata from Google Drive")
-                metadata_path = None
-        except Exception as e:
-            print(f"[ERROR] Failed to get metadata from Google Drive: {e}")
-            metadata_path = None
 
     # Get all video files based on source
     if video_source == 'gdrive':
@@ -336,33 +319,7 @@ def initialize_video_player(config):
         videos_to_rate = unrated_videos
 
     # Load metadata FIRST (before sampling) to enable stratification
-    df_metadata = pd.DataFrame()
-    try:
-        if videos_to_rate:
-            # Get event IDs from video filenames
-            event_ids = [v.replace('.mp4', '') for v in videos_to_rate]
-
-            # Detect file type and load metadata accordingly
-            if not metadata_path:
-                print("[WARNING] No metadata path available, skipping metadata load")
-            elif metadata_path.endswith('.duckdb'):
-                # Load from DuckDB (lazy import to avoid binary conflicts on Streamlit Cloud)
-                import duckdb
-                conn = duckdb.connect(metadata_path, read_only=True)
-                event_id_str = ', '.join(f"'{event_id}'" for event_id in event_ids)
-                query = f"SELECT * FROM events WHERE id IN ({event_id_str})"
-                df_metadata = conn.execute(query).fetchdf()
-                conn.close()
-            elif metadata_path.endswith('.csv'):
-                # Load from CSV
-                df_full = pd.read_csv(metadata_path)
-                df_metadata = df_full[df_full['id'].isin(event_ids)]
-            else:
-                print(f"[WARNING] Unsupported metadata file type: {metadata_path}")
-                df_metadata = pd.DataFrame()
-    except Exception as e:
-        print(f"[WARNING] Failed to load metadata: {e}")
-        df_metadata = pd.DataFrame()
+    df_metadata = load_metadata(config, [v.replace('.mp4', '') for v in videos_to_rate])
 
     # Apply stratified sampling or simple random sampling
     number_of_videos = config['settings'].get('number_of_videos', None)
@@ -670,22 +627,24 @@ def _validate_ratings(scale_values):
 
     return errors
 
-def go_to_debriefing(completed):
-    """Leave the rating for the debriefing page. There is no way back to the rating."""
+def finish_rating(completed):
+    """Leave the rating for the screen that announces the questionnaire (or the debriefing if the questionnaire is skipped).
+    From the announcement screen, raters with clips left can return to the rating; from the questionnaire on they cannot."""
     st.session_state.completed_all_clips = completed
-    st.session_state.page = 'debriefing'
+    skip = (st.session_state.config or {}).get('settings', {}).get('skip_questionnaire', False)
+    st.session_state.page = 'debriefing' if skip else 'pre_questionnaire'
     st.rerun()
 
 
 def end_participation_button():
-    """Button to stop early (two clicks), so that people who stop are debriefed too."""
+    """Button to stop early (two clicks), so that people who stop also get the questionnaire and the debriefing."""
     if st.button("Teilnahme beenden", use_container_width=True):
         if st.session_state.get('confirm_back', False):
-            go_to_debriefing(completed=False)
+            finish_rating(completed=False)
         else:
             st.session_state.confirm_back = True
             st.warning(
-                "⚠️ Möchten Sie die Teilnahme endgültig beenden? Sie können danach keine weiteren Clips bewerten. "
+                "⚠️ Möchten Sie die Bewertung beenden und zum Fragebogen wechseln? Nach dem Fragebogen können Sie keine weiteren Clips bewerten. "
                 "Klicken Sie zur Bestätigung erneut.\n\n"
                 "Wenn Sie nur eine Pause machen möchten, schließen Sie einfach das Fenster und melden Sie sich später "
                 f"mit Ihrer Teilnahme-ID **{st.session_state.user.user_id}** wieder an."

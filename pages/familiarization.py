@@ -12,6 +12,7 @@ import base64
 from utils.config_loader import load_rating_scales
 from utils.video_rating_display import display_video_rating_interface
 from utils.gdrive_manager import get_all_video_filenames, get_video_path
+from utils.metadata import load_metadata
 
 def display_video_with_mode(video_file_path, playback_mode='loop'):
     """
@@ -261,6 +262,8 @@ def initialize_familiarization(config):
 
     # Store in session state
     st.session_state.familiarization_videos = all_videos
+    # Info bar and pitch plot, as in the main rating
+    st.session_state.familiarization_metadata = load_metadata(config, [os.path.splitext(v)[0] for v in all_videos])
     st.session_state.familiarization_video_index = 0
     st.session_state.familiarization_initialized = True
 
@@ -311,8 +314,8 @@ def display_famil_video_screen(video_filename, config):
         config=config,
         rating_scales=[],
         key_prefix="famil_scale_",
-        action_id=None,
-        metadata=None,
+        action_id=os.path.splitext(video_filename)[0],
+        metadata=st.session_state.familiarization_metadata,
         display_video_func=display_video_with_mode,
         display_mode='video_only'
     )
@@ -379,6 +382,7 @@ def display_famil_rating_screen(video_filename, config):
 def display_familiarization_interface(video_filename, config):
     """Display the familiarization rating interface (combined mode)."""
     rating_scales = st.session_state.rating_scales
+    action_id = os.path.splitext(video_filename)[0]
 
     video_path, video_filename = _resolve_famil_video_path(video_filename)
     if video_path is None:
@@ -397,8 +401,8 @@ def display_familiarization_interface(video_filename, config):
         config=config,
         rating_scales=rating_scales,
         key_prefix="famil_scale_",
-        action_id=None,
-        metadata=None,
+        action_id=action_id,
+        metadata=st.session_state.familiarization_metadata,
         header_content=show_familiarization_header,
         display_video_func=display_video_with_mode
     )
@@ -415,10 +419,9 @@ def display_familiarization_interface(video_filename, config):
     col1, col2, col3 = st.columns([1, 1, 1])
 
     with col1:
-        if st.button("◀️ Zurück zum Fragebogen", use_container_width=True):
+        if st.button("◀️ Zurück zur Anleitung", use_container_width=True):
             if st.session_state.get('confirm_back_famil', False):
-                st.session_state.page = 'questionnaire'
-                st.session_state.user_id_confirmed = False
+                st.session_state.page = 'pre_familiarization'
                 st.session_state.familiarization_initialized = False
                 st.rerun()
             else:

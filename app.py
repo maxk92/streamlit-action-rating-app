@@ -54,18 +54,8 @@ st.markdown(
 # Initialize session state
 def get_starting_page(config):
     """Determine the first page to show based on skip settings in config."""
-    settings = (config or {}).get('settings', {})
-    if not settings.get('skip_welcome', False):
-        return 'welcome'
-    if not settings.get('skip_login', False):
-        return 'login'
-    if not settings.get('skip_consent', False):
-        return 'consent'
-    if not settings.get('skip_questionnaire', False):
-        return 'questionnaire'
-    if settings.get('enable_familiarization', True):
-        return 'pre_familiarization'
-    return 'videoplayer'
+    from utils.navigation import _active_pages
+    return _active_pages(config)[0]
 
 
 def init_session_state():
@@ -87,8 +77,6 @@ def init_session_state():
         if settings.get('skip_consent', False):
             st.session_state.consent_given = True
 
-    if 'user_id_confirmed' not in st.session_state:
-        st.session_state.user_id_confirmed = False
 
 # Navigation function
 def navigate_to(page_name):
@@ -119,6 +107,14 @@ elif current_page == 'login':
 elif current_page == 'consent':
     import pages.consent as consent
     consent.show()
+
+elif current_page == 'user_id':
+    import pages.user_id as user_id_page
+    user_id_page.show()
+
+elif current_page == 'pre_questionnaire':
+    import pages.pre_questionnaire as pre_questionnaire
+    pre_questionnaire.show()
 
 elif current_page == 'questionnaire':
     import pages.questionnaire as questionnaire

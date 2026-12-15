@@ -5,6 +5,7 @@ Used by both main videoplayer and familiarization screens.
 import streamlit as st
 import os
 import matplotlib.pyplot as plt
+import pandas as pd
 
 
 # ---------------------------------------------------------------------------
@@ -286,10 +287,24 @@ def display_video_rating_interface(
                     fig.patch.set_facecolor('black')
                     fig.patch.set_alpha(1)
 
-                    start_x = row.start_x.values[0]
-                    start_y = row.start_y.values[0]
-                    end_x = row.end_x.values[0]
-                    end_y = row.end_y.values[0]
+                    # StatsBomb stores every action as if the acting team attacks left -> right.
+                    # The *_video columns hold the coordinates as seen in the broadcast (rotated
+                    # by 180 deg when the team plays right -> left in that half). Use them when
+                    # present, otherwise fall back to the raw coordinates.
+                    use_video = settings.get('pitch_use_video_coordinates', True)
+
+                    def _pick(raw_col):
+                        video_col = f'{raw_col}_video'
+                        if use_video and video_col in row.columns:
+                            v = row[video_col].values[0]
+                            if v is not None and not pd.isna(v):
+                                return v
+                        return row[raw_col].values[0]
+
+                    start_x = _pick('start_x')
+                    start_y = _pick('start_y')
+                    end_x = _pick('end_x')
+                    end_y = _pick('end_y')
 
                     pitch.arrows(start_x, start_y, end_x, end_y,
                                 ax=ax, color=arrow_color, width=arrow_width,

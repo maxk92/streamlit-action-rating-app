@@ -52,17 +52,6 @@ def load_json_files_with_datetime(path, file_type='ratings'):
     df = pd.DataFrame(all_data)
     return df
 
-def get_withdrawn_user_ids(path):
-    """
-    User IDs (upper case) whose latest debriefing decision is "delete my data".
-    """
-    df = load_json_files_with_datetime(path, 'debriefing')
-    if df.empty:
-        return set()
-    decisions = df[df['event'] == 'decision'].sort_values('timestamp')
-    latest = decisions.groupby(decisions['user_id'].str.upper())['data_use_allowed'].last()
-    return set(latest[latest == 'no'].index)
-
 def export_all_data():
     """
     Export all ratings and user data to CSV files.
@@ -70,22 +59,14 @@ def export_all_data():
     """
     userdata_path = 'user_data/'
     ratings_path = 'user_ratings/'
-    debriefing_path = 'user_debriefing/'
+    questionnaire_path = 'user_questionnaire/'
     output_path = 'output/'
 
     # Create output directory
     os.makedirs(output_path, exist_ok=True)
 
-    # Raters who asked for deletion after the debriefing are never exported
-    withdrawn = get_withdrawn_user_ids(debriefing_path)
-    if withdrawn:
-        print(f"[INFO] {len(withdrawn)} rater(s) asked for deletion and are left out. "
-              f"Delete their files/rows: {', '.join(sorted(withdrawn))}")
-
     # Load ratings
     df_ratings = load_json_files_with_datetime(ratings_path, 'ratings')
-    if withdrawn and not df_ratings.empty:
-        df_ratings = df_ratings[~df_ratings['user_id'].str.upper().isin(withdrawn)]
 
     if not df_ratings.empty:
         df_ratings.to_csv(f'{output_path}ratings.csv', index=False)
@@ -120,8 +101,12 @@ def export_all_data():
 
     # Load user data
     df_users = load_json_files_with_datetime(userdata_path, 'users')
-    if withdrawn and not df_users.empty:
-        df_users = df_users[~df_users['user_id'].str.upper().isin(withdrawn)]
+    # Questionnaire answers (given at the end) are joined to the user records by ID
+    df_quest = load_json_files_with_datetime(questionnaire_path, 'questionnaire')
+    if not df_users.empty and not df_quest.empty:
+        df_quest = df_quest.drop(columns=['file_created_at', 'filename'], errors='ignore')
+        df_quest = df_quest.rename(columns={'timestamp': 'questionnaire_saved_at'})
+        df_users = df_users.merge(df_quest, on='user_id', how='left', suffixes=('', '_questionnaire'))
 
     if not df_users.empty:
         df_users.to_csv(f'{output_path}users.csv', index=False)
@@ -166,10 +151,11 @@ def export_all_data():
     # Backup JSON files
     os.makedirs('backup/user_data/', exist_ok=True)
     os.makedirs('backup/user_ratings/', exist_ok=True)
+    os.makedirs('backup/user_questionnaire/', exist_ok=True)
 
     if os.path.exists(userdata_path):
         for filename in os.listdir(userdata_path):
-            if filename.endswith('.json') and filename[:-5].split('_')[0].upper() not in withdrawn:
+            if filename.endswith('.json'):
                 shutil.copy(
                     os.path.join(userdata_path, filename),
                     os.path.join('backup/user_data/', filename)
@@ -177,11 +163,17 @@ def export_all_data():
 
     if os.path.exists(ratings_path):
         for filename in os.listdir(ratings_path):
-            if filename.endswith('.json') and filename[:-5].split('_')[0].upper() not in withdrawn:
+            if filename.endswith('.json'):
                 shutil.copy(
                     os.path.join(ratings_path, filename),
                     os.path.join('backup/user_ratings/', filename)
                 )
+
+    if os.path.exists(questionnaire_path):
+        for filename in os.listdir(questionnaire_path):
+            if filename.endswith('.json'):
+                shutil.copy(os.path.join(questionnaire_path, filename),
+                            os.path.join('backup/user_questionnaire/', filename))
 
     print("\n[INFO] Backup of JSON files completed.")
     print("[INFO] Export completed successfully!")

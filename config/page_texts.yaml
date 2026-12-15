@@ -2,15 +2,16 @@
 # Page text content
 # Customize per study/deployment. All values support markdown.
 #
-# NOTE (study design): participants get a cover story (true, but incomplete).
-# Everything BEFORE the "debriefing" block must stay neutral: do not mention
-# stereotypes, bias, a comparison of men and women, or the hypotheses.
-# The real aim is disclosed in the "debriefing" block only.
+# NOTE (study design): participants are told the true aim, but not all of it.
+# Everything BEFORE the questionnaire and the "debriefing" block must stay neutral: do not mention
+# stereotypes, bias, a comparison of women's and men's ratings, expertise effects or the hypotheses.
+# The competition (e.g. Frauen-Weltmeisterschaft 2023) IS shown with every clip, on purpose.
+# The remaining piece of information is given in the short "debriefing" block (no data-use question).
 # Keep the texts in line with docs/ethics/ (participant information, debriefing).
 # ============================================================
 
 welcome:
-  # TODO: duration is an estimate for 120 clips; check it in a pilot
+  # TODO: duration is an estimate for 60 clips; check it in a pilot
   body: |
     ## Herzlich willkommen!
 
@@ -21,18 +22,19 @@ welcome:
     Im Fußball werden Spielaktionen zunehmend mit datenbasierten Kennzahlen bewertet. Uns interessiert, wie
     **Fußballexpertinnen und -experten** den **Wert** und die **Ästhetik** einzelner Aktionen einschätzen und wie gut
     diese Einschätzungen mit datenbasierten Leistungskennzahlen übereinstimmen. Dazu zeigen wir Ihnen kurze Videoclips
-    von Pässen und Torschüssen aus internationalen Turnieren der Männer und der Frauen.
+    von Pässen aus internationalen Turnieren der Männer und der Frauen.
 
     ### Ablauf
 
     1. **Anmeldung**: Sie geben an, ob Sie bereits teilgenommen haben.
     2. **Einwilligung**: Sie lesen die Teilnehmerinformation und geben Ihre Einwilligung.
-    3. **Fragebogen**: Sie beantworten einige Fragen zu Ihrer Person und Ihrer Fußballerfahrung.
+    3. **Teilnahme-ID**: Sie erhalten eine zufällig erzeugte Teilnahme-ID.
     4. **Übung**: Sie bewerten einige Übungsclips, um sich mit der Bedienung vertraut zu machen.
-    5. **Bewertung**: Sie sehen 120 kurze Videoclips und bewerten jede Aktion auf zwei Skalen.
-    6. **Abschluss**: Zum Schluss erhalten Sie ausführliche Informationen zur Studie.
+    5. **Bewertung**: Sie sehen 60 kurze Videoclips und bewerten jede Aktion auf zwei Skalen.
+    6. **Fragebogen**: Sie beantworten einige Fragen zu Ihrer Person und Ihrer Fußballerfahrung.
+    7. **Abschluss**: Zum Schluss erhalten Sie weitere Informationen zur Studie.
 
-    Die Teilnahme dauert insgesamt etwa 45 bis 60 Minuten. Sie können die Bewertung auf mehrere Sitzungen aufteilen.
+    Die Teilnahme dauert insgesamt etwa 25 bis 35 Minuten. Sie können die Bewertung auf mehrere Sitzungen aufteilen.
 
     ### Wichtige Hinweise
 
@@ -51,7 +53,7 @@ pre_familiarization:
 
     #### Bitte lesen Sie die folgenden Hinweise sorgfältig durch!
 
-    Sie sehen gleich kurze Videoclips. In jedem Clip geht es um **eine Aktion**: einen **Pass** oder einen **Torschuss**.
+    Sie sehen gleich kurze Videoclips. In jedem Clip geht es um **eine Aktion**: einen **Pass**.
     Bitte bewerten Sie jede Aktion auf zwei Skalen.
 
     **1. Wert: Wie wertvoll war die Aktion für die eigene Mannschaft?**
@@ -69,9 +71,8 @@ pre_familiarization:
     Bitte bewerten Sie beide Aspekte unabhängig voneinander. Eine Aktion kann wertvoll sein, ohne schön auszusehen,
     und umgekehrt. Es gibt keine richtigen oder falschen Antworten, uns interessiert Ihre fachliche Einschätzung.
 
-    **So erkennen Sie die Aktion:** Im Hauptteil stehen über dem Video die **Art der Aktion** (Pass oder Torschuss) und die
-    **Trikotnummer**. Das Spielfeld neben dem Video zeigt, wo die Aktion begann und endete. In den Übungsclips fehlen diese
-    Angaben. Der Clip wird automatisch wiederholt, Sie können ihn also so oft ansehen, wie Sie möchten. Teile des Bildes
+    **So erkennen Sie die Aktion:** Über dem Video stehen der **Wettbewerb** und die **Trikotnummer**
+    der Person, die den Pass spielt. Das Spielfeld neben dem Video zeigt, wo die Aktion begann und endete. Der Clip wird automatisch wiederholt, Sie können ihn also so oft ansehen, wie Sie möchten. Teile des Bildes
     sind unkenntlich gemacht.
 
     Wenn Sie die Aktion nicht erkennen können, klicken Sie auf **„Aktion nicht erkennbar“**.
@@ -94,54 +95,37 @@ post_familiarization:
 
     Viel Spaß!
 
+# Between the rating (or "Teilnahme beenden") and the questionnaire. Still neutral, see the note at the top.
+pre_questionnaire:
+  heading: "Vielen Dank für Ihre Teilnahme!"
+  body: |
+    Der Bewertungsteil ist damit abgeschlossen. Herzlichen Dank für Ihre Einschätzungen!
+
+    Wir bitten Sie nun noch, einen **kurzen Fragebogen** zu Ihrer Person und Ihrer fachlichen Expertise im Fußball
+    auszufüllen. Anschließend erhalten Sie weitere Informationen zur Studie.
+  # Only shown after "Teilnahme beenden", i.e. while there are clips left to rate
+  return_hint: "Sind Sie versehentlich hier gelandet? Dann können Sie zur Bewertung zurückkehren und dort weitermachen, wo Sie aufgehört haben."
+
 # ============================================================
-# Shown only AFTER the rating (or after "Teilnahme beenden")
+# Shown only AFTER the questionnaire
 # ============================================================
 debriefing:
   heading: "Vielen Dank für Ihre Teilnahme!"
+  # Short on purpose: the raters were told the true aim, minus one piece of information, which is given here.
+  # Keep in sync with docs/ethics/Debriefing_Entwurf.docx.
   body: |
-    Ihre Bewertungen sind gespeichert. Bitte lesen Sie zum Abschluss die folgende Aufklärung über die Studie.
+    Ihre Bewertungen und Angaben sind gespeichert. Herzlichen Dank, dass Sie sich die Zeit genommen und Ihre fachliche
+    Einschätzung mit uns geteilt haben!
 
-    ### Worum ging es wirklich?
+    Zum Abschluss noch eine Information zur Studie: Mit Ihren Bewertungen untersuchen wir auch, wie Aktionen aus dem
+    Frauen- und aus dem Männerfußball bewertet werden und welche Rolle die Erfahrung und Qualifikation der Bewertenden
+    dabei spielt.
 
-    Zu Beginn haben wir Ihnen gesagt, dass wir die Einschätzungen von Fachleuten mit datenbasierten Kennzahlen vergleichen.
-    Das stimmt, war aber nicht vollständig. **Im Mittelpunkt steht die Frage, ob Aktionen von Spielerinnen und Spielern
-    unterschiedlich bewertet werden, obwohl sie nach objektiven Kennzahlen gleichwertig sind.** Wir untersuchen also, ob
-    Geschlechterstereotype die Bewertung von Fußballaktionen beeinflussen.
-
-    Dafür haben wir Paare aus je einer Aktion der Frauen und einer Aktion der Männer gebildet, die sich in ihrem
-    datenbasierten Wert und in weiteren Merkmalen (z. B. Position auf dem Spielfeld) möglichst ähnlich sind. Außerdem untersuchen
-    wir, ob die Erfahrung und Qualifikation der Bewertenden dabei eine Rolle spielt.
-
-    ### Warum haben wir Ihnen das nicht vorher gesagt?
-
-    Wer weiß, dass es um Geschlechterstereotype geht, achtet beim Bewerten oft bewusst oder unbewusst darauf. Die
-    Ergebnisse wären dann nicht mehr aussagekräftig. Wir bitten um Ihr Verständnis.
-
-    ### Was bedeutet das für Sie?
-
-    Stereotype wirken oft unbewusst und kommen bei vielen Menschen vor. Wir werten die Daten nur über alle Teilnehmenden hinweg
-    aus. Es geht nicht darum, einzelne Personen zu beurteilen, und aus Ihren Bewertungen lassen sich keine
-    Rückschlüsse auf Ihre persönliche Einstellung ziehen.
-
-    ### Bitte behalten Sie diese Informationen für sich
-
-    Bitte sprechen Sie mit anderen möglichen Teilnehmenden nicht über das eigentliche Ziel der Studie, solange die Erhebung läuft.
-
-    ### Fragen?
+    Bitte sprechen Sie mit anderen möglichen Teilnehmenden nicht über diesen Teil der Studie, solange die Erhebung läuft.
 
     Bei Fragen oder wenn Sie die Ergebnisse erfahren möchten, wenden Sie sich gerne an: **[TODO: Name, E-Mail-Adresse, Telefon]**
-  data_use_question: "Dürfen wir Ihre Daten, nachdem Sie das eigentliche Ziel der Studie kennen, für die Auswertung verwenden?"
-  data_use_yes: "Ja, meine Daten dürfen verwendet werden."
-  data_use_no: "Nein, bitte löschen Sie meine Daten."
-  # {user_id} is replaced by the rater's ID
-  final_yes: |
-    ### Ihre Angabe ist gespeichert.
 
-    Herzlichen Dank, dass Sie unsere Forschung unterstützen! Wenn Sie Ihre Einwilligung später widerrufen möchten, nennen Sie uns
-    bitte Ihre Teilnahme-ID **{user_id}**. Sie können dieses Fenster jetzt schließen.
-  final_no: |
-    ### Ihre Angabe ist gespeichert.
+    Sie können Ihre Einwilligung jederzeit ohne Angabe von Gründen und ohne Nachteile widerrufen. Ihre Daten werden dann
+    gelöscht. Nennen Sie uns dafür bitte Ihre Teilnahme-ID.
 
-    Wir löschen Ihre Daten und verwenden sie nicht für die Auswertung. Ihnen entstehen dadurch keine Nachteile. Ihre Teilnahme-ID für
-    Rückfragen: **{user_id}**. Sie können dieses Fenster jetzt schließen.
+    Sie können dieses Fenster jetzt schließen.

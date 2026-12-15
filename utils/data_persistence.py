@@ -157,67 +157,58 @@ def save_rating(user_id, action_id, scale_values):
         print(f"[ERROR] CRITICAL: All storage methods failed for {user_id}_{action_id}")
         return False
 
-def save_debriefing(user_id, event, completed_all_clips=None, data_use_allowed=None):
+def save_questionnaire(user, completed_all_clips=None):
     """
-    Append one debriefing record for a rater (worksheet "debriefing" and/or
-    user_debriefing/<user_id>.json, depending on storage_mode).
+    Save the questionnaire answers given at the end of the participation (worksheet "questionnaire" and/or
+    user_questionnaire/<user_id>.json, depending on storage_mode). The bare user record (ID, consent) is saved
+    earlier by save_user_data() on the ID page.
 
     Parameters:
-    - event: "opened" (debriefing page shown) or "decision" (data use answered)
-    - completed_all_clips: True if all clips were rated, False if stopped early, None if unknown
-    - data_use_allowed: True/False for "decision". The latest decision of a rater counts.
+    - user: User object with user_id and the answers in user.data
+    - completed_all_clips: True if all clips were rated, False if the rater stopped early, None if unknown
 
     Returns:
     - True if at least one save method successful, False if all fail
     """
-    def text(value):
-        return '' if value is None else ('yes' if value else 'no')
-
     record = {
-        'user_id': user_id,
-        'event': event,
-        'completed_all_clips': text(completed_all_clips),
-        'data_use_allowed': text(data_use_allowed),
+        'user_id': user.user_id,
+        'completed_all_clips': '' if completed_all_clips is None else ('yes' if completed_all_clips else 'no'),
+        **user.data,
     }
     config = st.session_state.get('config', {})
     storage_mode = config.get('settings', {}).get('storage_mode', 'both')
     success = False
 
     if storage_mode in ['online', 'both']:
-        success = append_rating_to_gsheets(record, worksheet="debriefing")
+        success = append_rating_to_gsheets(record, worksheet="questionnaire")
 
     if storage_mode in ['local', 'both']:
         try:
-            os.makedirs('user_debriefing', exist_ok=True)
-            path = os.path.join('user_debriefing', f"{user_id.upper()}.json")
-            records = []
-            if os.path.exists(path):
-                with open(path, 'r') as f:
-                    records = json.load(f)
-            records.append({**record, 'timestamp': datetime.now().isoformat()})
+            os.makedirs('user_questionnaire', exist_ok=True)
+            path = os.path.join('user_questionnaire', f"{user.user_id.upper()}.json")
             with open(path, 'w') as f:
-                json.dump(records, f, indent=2)
+                json.dump({**record, 'timestamp': datetime.now().isoformat()}, f, indent=2)
             success = True
         except Exception as e:
-            print(f"[WARNING] Local JSON write failed for debriefing: {e}")
+            print(f"[WARNING] Local JSON write failed for questionnaire: {e}")
 
     if not success:
-        print(f"[ERROR] CRITICAL: Debriefing record not saved for {user_id} ({event})")
+        print(f"[ERROR] CRITICAL: Questionnaire not saved for {user.user_id}")
     return success
 
-def has_been_debriefed(user_id):
+def has_completed_questionnaire(user_id):
     """
-    Check if a rater has already seen the debriefing (case-insensitive).
-    Debriefed raters know the aim of the study and must not rate further clips.
+    Check if a rater has already answered the final questionnaire (case-insensitive).
+    These raters have finished and seen the debriefing, so they must not rate further clips.
     """
-    if os.path.exists(os.path.join('user_debriefing', f"{user_id.upper()}.json")):
+    if os.path.exists(os.path.join('user_questionnaire', f"{user_id.upper()}.json")):
         return True
 
     config = st.session_state.get('config', {})
     if config.get('settings', {}).get('storage_mode', 'both') == 'local':
         return False
 
-    df = read_ratings_from_gsheets(worksheet="debriefing")
+    df = read_ratings_from_gsheets(worksheet="questionnaire")
     if df.empty or 'user_id' not in df.columns:
         return False
     return user_id.upper() in df['user_id'].astype(str).str.upper().values

@@ -1,45 +1,29 @@
 """
-Questionnaire page - Collect demographic and experience information.
-Dynamically builds form based on config/questionnaire_fields.yaml.
+Questionnaire page - Collect demographic and experience information at the END of the participation
+(after all clips are rated or after "Teilnahme beenden"), so that the questions cannot hint at the aim of the
+study before the rating. Dynamically builds the form from config/questionnaire_fields.yaml.
+Answers are saved with save_questionnaire(); then the debriefing follows. There is no way back to the rating.
 """
 import streamlit as st
-from utils.navigation import get_prev_page
 from utils.config_loader import load_questionnaire_fields
-from utils.data_persistence import save_user_data, get_all_existing_user_ids
+from utils.data_persistence import save_questionnaire
 
 def show():
     """Display the questionnaire screen."""
-    # Check if consent has been given
-    if not st.session_state.get('consent_given', False):
-        st.warning("⚠️ Bitte geben Sie zuerst Ihre Einwilligung, bevor Sie den Fragebogen ausfüllen.")
-        if st.button("Zur Einwilligung"):
-            st.session_state.page = 'consent'
-            st.rerun()
-        return
-
-    user = st.session_state.user
     config = st.session_state.config
 
     # Load questionnaire fields
     if 'questionnaire_fields' not in st.session_state:
         st.session_state.questionnaire_fields = load_questionnaire_fields(config)
 
-    fields = st.session_state.questionnaire_fields
-
-    # Check if user has confirmed their ID
-    if st.session_state.get('user_id_confirmed', False):
-        # Show confirmation panel
-        show_confirmation_panel()
-    else:
-        # Show main questionnaire form
-        show_questionnaire_form(fields)
+    show_questionnaire_form(st.session_state.questionnaire_fields)
 
 def show_questionnaire_form(fields):
     """Display the main questionnaire form."""
     user = st.session_state.user
 
     st.title("📋 Fragebogen")
-    st.markdown("Bitte beantworten Sie die folgenden Fragen:")
+    st.markdown("Bitte beantworten Sie die folgenden Fragen zu Ihrer Person und Ihrer Fußballerfahrung:")
     st.markdown("---")
 
     # Create form
@@ -186,20 +170,12 @@ def show_questionnaire_form(fields):
 
             st.markdown("")  # Add spacing between fields
 
-        # Form submission buttons
+        # Form submission button (no way back to the rating)
         st.markdown("---")
         col1, col2, col3 = st.columns([1, 1, 1])
 
-        with col1:
-            back_button = st.form_submit_button("◀️ Zurück", use_container_width=True)
-
         with col3:
-            next_button = st.form_submit_button("Teilnahme-ID erzeugen ▶️", use_container_width=True, type="primary")
-
-    # Handle form submission
-    if back_button:
-        st.session_state.page = get_prev_page('questionnaire', st.session_state.config)
-        st.rerun()
+            next_button = st.form_submit_button("Absenden ▶️", use_container_width=True, type="primary")
 
     if next_button:
         # Validate that required fields are filled
@@ -219,58 +195,8 @@ def show_questionnaire_form(fields):
 
         if missing_fields:
             st.error("⚠️ Bitte füllen Sie noch die folgenden Pflichtfelder aus:\n\n" + "\n".join(f"- {m}" for m in missing_fields))
-        else:
-            # Generate random user ID
-            try:
-                existing_ids = get_all_existing_user_ids()
-                user.generate_random_user_id(existing_ids)
-                # Show confirmation panel
-                st.session_state.user_id_confirmed = True
-                st.rerun()
-            except Exception as e:
-                st.error(f"⚠️ Die Teilnahme-ID konnte nicht erzeugt werden: {e}")
-                print(f"[ERROR] User ID generation failed: {e}")
-
-def show_confirmation_panel():
-    """Display the user ID confirmation panel."""
-    user = st.session_state.user
-
-    st.title("✅ Ihre Teilnahme-ID")
-
-    st.markdown("### Ihre Teilnahme-ID lautet:")
-
-    # Display user ID prominently
-    st.markdown(f"# `{user.user_id}`")
-
-    st.warning("""
-    **⚠️ WICHTIG: Bitte notieren Sie sich Ihre Teilnahme-ID!**
-
-    Sie benötigen diese ID, wenn Sie die Bewertung später fortsetzen oder Ihre Daten löschen lassen möchten.
-    Nur über diese ID können wir Ihre Angaben zuordnen.
-    """)
-
-    st.markdown("---")
-
-    col1, col2, col3 = st.columns([1, 1, 1])
-
-    with col1:
-        if st.button("◀️ Zurück zum Formular", use_container_width=True):
-            st.session_state.user_id_confirmed = False
+        elif save_questionnaire(user, st.session_state.get('completed_all_clips')):
+            st.session_state.page = 'debriefing'
             st.rerun()
-
-    with col3:
-        if st.button("Verstanden, weiter ▶️", use_container_width=True, type="primary"):
-            # Save user data and proceed
-            if save_user_data(user):
-                # Check if familiarization is enabled
-                config = st.session_state.config
-                enable_familiarization = config.get('settings', {}).get('enable_familiarization', True)
-
-                if enable_familiarization:
-                    st.session_state.page = 'pre_familiarization'
-                else:
-                    st.session_state.page = 'videoplayer'
-
-                st.rerun()
-            else:
-                st.error("Ihre Angaben konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.")
+        else:
+            st.error("❌ Ihre Angaben konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.")
