@@ -1,16 +1,23 @@
 # Questionnaire fields configuration
 # Each field can be customized with the following properties:
 # - active: true/false - whether to display this field
-# - type: "multiple_choice" (buttons), "dropdown" (long option lists), "text", "numeric"
+# - type: "multiple_choice" (buttons), "multi_select" (checkboxes, stored as "a; b"), "dropdown" (long option lists), "text", "numeric"
 # - field_name: internal name for storing data (no spaces, lowercase)
 # - title: label/prompt shown to users
-# - options: (for multiple_choice and dropdown only) list of options
+# - options: list of options (multiple_choice, dropdown: plain text; multi_select: {label: text shown, value: value stored})
+# - columns: (for multi_select only) blocks of options shown side by side: [{heading, options}]
+# - other_text: (for multi_select only) free-text field {field_name, label}; if filled, "other" is added to the stored values
+# - exclusive_value: (for multi_select only) value that cannot be combined with others
+# - format: (for text only) "email" = check the format if the field is filled
 # - hint_text: (for text/numeric/dropdown only) placeholder text
 # - help_text: (optional) small explanation below the title
 # - max_length: (for text only) maximum number of characters
 # - required_to_proceed: true/false - whether this field must be filled to proceed
 #
-# Name and e-mail address are not collected on purpose (data minimisation, see docs/ethics/).
+# The name is not collected on purpose. The e-mail address is optional; utils/export_to_csv.py keeps it out of the analysis file.
+#
+# League levels: stored as <country>_<category>, e.g. DE_professional, AT_academy; the category is never shown. Which league
+# belongs to which category: docs/league_mapping.xlsx. After changing options here, rerun scripts/08_league_mapping.py.
 
 # ---------------- Person ----------------
 - active: true
@@ -48,52 +55,125 @@
   hint_text: "Anzahl Jahre"
   required_to_proceed: true
 
-# ---------------- Playing ----------------
+# ---------------- Playing (men's and women's football separately) ----------------
 - active: true
-  type: "dropdown"
-  field_name: "play_highest_level"
-  title: "Höchste Spielklasse, in der Sie selbst aktiv gespielt haben"
-  help_text: "Bei Vereinen im Ausland wählen Sie bitte die vergleichbare Spielklasse."
-  hint_text: "Bitte auswählen"
+  type: "multi_select"
+  field_name: "play_men_levels"
+  title: "In welchen Spielklassen haben Sie selbst im Männerfußball gespielt?"
+  help_text: "Bitte alles Zutreffende ankreuzen."
+  columns:
+    - heading: "Deutschland"
+      options:
+        - label: "1. Bundesliga, 2. Bundesliga, 3. Liga"
+          value: "DE_professional"
+        - label: "Regionalliga, Oberliga, Verbandsliga, Landesliga"
+          value: "DE_semi_professional"
+        - label: "Bezirksliga, Kreisliga, Kreisklasse"
+          value: "DE_amateur"
+        - label: "Nachwuchs (Junioren)"
+          value: "DE_youth"
+    - heading: "Österreich"
+      options:
+        - label: "Bundesliga, 2. Liga"
+          value: "AT_professional"
+        - label: "Regionalliga"
+          value: "AT_semi_professional"
+        - label: "Landesliga und darunter"
+          value: "AT_amateur"
+        - label: "Nachwuchs (Junioren)"
+          value: "AT_youth"
+    - heading: "Schweiz"
+      options:
+        - label: "Super League, Challenge League"
+          value: "CH_professional"
+        - label: "Promotion League, 1. Liga, 2. Liga interregional"
+          value: "CH_semi_professional"
+        - label: "2. Liga regional und darunter"
+          value: "CH_amateur"
+        - label: "Nachwuchs (Junioren)"
+          value: "CH_youth"
+  other_text:
+    field_name: "play_men_other"
+    label: "Anderes Land (bitte Land und Liga angeben)"
   options:
-    - "Nie im Verein gespielt"
-    - "Männer: 1. Bundesliga"
-    - "Männer: 2. Bundesliga"
-    - "Männer: 3. Liga"
-    - "Männer: Regionalliga"
-    - "Männer: Oberliga"
-    - "Männer: Verbands- oder Landesliga"
-    - "Männer: Bezirksliga"
-    - "Männer: Kreisliga oder Kreisklasse"
-    - "Frauen: 1. Bundesliga"
-    - "Frauen: 2. Bundesliga"
-    - "Frauen: Regionalliga"
-    - "Frauen: Ober-, Verbands- oder Landesliga"
-    - "Frauen: Bezirksliga"
-    - "Frauen: Kreisliga oder Kreisklasse"
-    - "Junioren: Bundesliga / DFB-Nachwuchsliga"
-    - "Junioren: andere Spielklasse"
-    - "Juniorinnen: Bundesliga"
-    - "Juniorinnen: andere Spielklasse"
+    - label: "Nie im Männerfußball gespielt"
+      value: "none"
+  exclusive_value: "none"
   required_to_proceed: true
 
 - active: true
   type: "numeric"
-  field_name: "play_highest_level_years"
-  title: "Wie viele Jahre haben Sie in dieser Spielklasse gespielt?"
-  help_text: "Falls Sie nie im Verein gespielt haben, geben Sie bitte 0 ein."
+  field_name: "play_men_highest_level_years"
+  title: "Wie viele Jahre haben Sie im Männerfußball in der höchsten angekreuzten Spielklasse gespielt?"
+  help_text: "Gemeint ist die Spielklasse, die in der Liste am weitesten oben steht, bei mehreren Ländern zusammengezählt. Falls Sie nie im Männerfußball gespielt haben, geben Sie bitte 0 ein."
+  hint_text: "Anzahl Jahre"
+  required_to_proceed: true
+
+- active: true
+  type: "multi_select"
+  field_name: "play_women_levels"
+  title: "In welchen Spielklassen haben Sie selbst im Frauenfußball gespielt?"
+  help_text: "Bitte alles Zutreffende ankreuzen."
+  columns:
+    - heading: "Deutschland"
+      options:
+        - label: "1. Frauen-Bundesliga"
+          value: "DE_professional"
+        - label: "2. Frauen-Bundesliga, 3. Liga, Regionalliga"
+          value: "DE_semi_professional"
+        - label: "Oberliga, Verbandsliga und darunter"
+          value: "DE_amateur"
+        - label: "Nachwuchs (Juniorinnen)"
+          value: "DE_youth"
+    - heading: "Österreich"
+      options:
+        - label: "Frauen-Bundesliga"
+          value: "AT_professional"
+        - label: "2. Frauen-Bundesliga"
+          value: "AT_semi_professional"
+        - label: "Landesliga und darunter"
+          value: "AT_amateur"
+        - label: "Nachwuchs (Juniorinnen)"
+          value: "AT_youth"
+    - heading: "Schweiz"
+      options:
+        - label: "Women's Super League (früher Nationalliga A)"
+          value: "CH_professional"
+        - label: "Nationalliga B, 1. Liga"
+          value: "CH_semi_professional"
+        - label: "2. Liga und darunter"
+          value: "CH_amateur"
+        - label: "Nachwuchs (Juniorinnen)"
+          value: "CH_youth"
+  other_text:
+    field_name: "play_women_other"
+    label: "Anderes Land (bitte Land und Liga angeben)"
+  options:
+    - label: "Nie im Frauenfußball gespielt"
+      value: "none"
+  exclusive_value: "none"
+  required_to_proceed: true
+
+- active: true
+  type: "numeric"
+  field_name: "play_women_highest_level_years"
+  title: "Wie viele Jahre haben Sie im Frauenfußball in der höchsten angekreuzten Spielklasse gespielt?"
+  help_text: "Gemeint ist die Spielklasse, die in der Liste am weitesten oben steht, bei mehreren Ländern zusammengezählt. Falls Sie nie im Frauenfußball gespielt haben, geben Sie bitte 0 ein."
   hint_text: "Anzahl Jahre"
   required_to_proceed: true
 
 # ---------------- Licence ----------------
+# UEFA Coaching Convention 2025, DFB Ausbildungsordnung 2025. Goalkeeper, fitness and futsal licences are left out on purpose.
 - active: true
   type: "multiple_choice"
   field_name: "license"
   title: "Höchste Trainerlizenz"
+  help_text: "Torwart-, Fitness- und Futsallizenzen bitte nicht berücksichtigen. Zertifikate unterhalb der C-Lizenz zählen als „Keine“."
   options:
     - "Keine"
     - "C-Lizenz (UEFA C)"
     - "B-Lizenz (UEFA B)"
+    - "B+-Lizenz (UEFA Youth B)"
     - "A-Lizenz (UEFA A)"
     - "A+-Lizenz (UEFA Elite Youth A)"
     - "Pro-Lizenz (UEFA Pro)"
@@ -109,30 +189,55 @@
   required_to_proceed: true
 
 - active: true
-  type: "dropdown"
-  field_name: "work_men_highest_level"
-  title: "Höchste Spielklasse, in der Sie im Männerfußball tätig waren oder sind (z. B. als Trainer/in, Analyst/in, Scout oder in einer anderen Funktion)"
-  help_text: "Bei Vereinen im Ausland wählen Sie bitte die vergleichbare Spielklasse."
-  hint_text: "Bitte auswählen"
+  type: "multi_select"
+  field_name: "work_men_levels"
+  title: "In welchen Bereichen waren oder sind Sie im Männerfußball tätig?"
+  help_text: "Bitte alles Zutreffende ankreuzen."
+  columns:
+    - heading: "Deutschland"
+      options:
+        - label: "1. Bundesliga, 2. Bundesliga, 3. Liga"
+          value: "DE_professional"
+        - label: "Nachwuchsleistungszentrum (NLZ)"
+          value: "DE_academy"
+        - label: "Regionalliga, Oberliga, Verbandsliga, Landesliga"
+          value: "DE_semi_professional"
+        - label: "Bezirksliga, Kreisliga, Kreisklasse; Breitensport Junioren"
+          value: "DE_amateur"
+    - heading: "Österreich"
+      options:
+        - label: "Bundesliga, 2. Liga"
+          value: "AT_professional"
+        - label: "ÖFB-Akademie, Landesausbildungszentrum (LAZ)"
+          value: "AT_academy"
+        - label: "Regionalliga"
+          value: "AT_semi_professional"
+        - label: "Landesliga und darunter; Breitensport Junioren"
+          value: "AT_amateur"
+    - heading: "Schweiz"
+      options:
+        - label: "Super League, Challenge League"
+          value: "CH_professional"
+        - label: "Junioren-Spitzenfussball (U15–U19), Footeco"
+          value: "CH_academy"
+        - label: "Promotion League, 1. Liga, 2. Liga interregional"
+          value: "CH_semi_professional"
+        - label: "2. Liga regional und darunter; Breitensport Junioren"
+          value: "CH_amateur"
+  other_text:
+    field_name: "work_men_other"
+    label: "Anderes Land (bitte Land und Liga angeben)"
   options:
-    - "Keine Tätigkeit im Männerfußball"
-    - "1. Bundesliga"
-    - "2. Bundesliga"
-    - "3. Liga"
-    - "Regionalliga"
-    - "Oberliga"
-    - "Verbands- oder Landesliga"
-    - "Bezirksliga"
-    - "Kreisliga oder Kreisklasse"
-    - "Junioren: Bundesliga / DFB-Nachwuchsliga"
-    - "Junioren: andere Spielklasse"
+    - label: "Keine Tätigkeit im Männerfußball"
+      value: "none"
+  exclusive_value: "none"
   required_to_proceed: true
 
 - active: true
   type: "numeric"
   field_name: "work_men_highest_level_years"
-  title: "Wie viele Jahre waren oder sind Sie im Männerfußball in dieser höchsten Spielklasse tätig (alle Funktionen zusammen)?"
-  help_text: "Falls keine, geben Sie bitte 0 ein."
+  title: "Wie viele Jahre waren oder sind Sie im Männerfußball im höchsten angekreuzten Bereich tätig (alle Funktionen zusammen)?"
+  help_text: "Gemeint ist der Bereich, der in der Liste am weitesten oben steht, bei mehreren Ländern zusammengezählt. Falls keine Tätigkeit, geben Sie bitte 0 ein."
   hint_text: "Anzahl Jahre"
   required_to_proceed: true
 
@@ -146,30 +251,68 @@
   required_to_proceed: true
 
 - active: true
-  type: "dropdown"
-  field_name: "work_women_highest_level"
-  title: "Höchste Spielklasse, in der Sie im Frauenfußball tätig waren oder sind (z. B. als Trainer/in, Analyst/in, Scout oder in einer anderen Funktion)"
-  help_text: "Bei Vereinen im Ausland wählen Sie bitte die vergleichbare Spielklasse."
-  hint_text: "Bitte auswählen"
+  type: "multi_select"
+  field_name: "work_women_levels"
+  title: "In welchen Bereichen waren oder sind Sie im Frauenfußball tätig?"
+  help_text: "Bitte alles Zutreffende ankreuzen."
+  columns:
+    - heading: "Deutschland"
+      options:
+        - label: "1. Frauen-Bundesliga"
+          value: "DE_professional"
+        - label: "Leistungszentrum für Juniorinnen"
+          value: "DE_academy"
+        - label: "2. Frauen-Bundesliga, 3. Liga, Regionalliga"
+          value: "DE_semi_professional"
+        - label: "Oberliga, Verbandsliga und darunter; Breitensport Juniorinnen"
+          value: "DE_amateur"
+    - heading: "Österreich"
+      options:
+        - label: "Frauen-Bundesliga"
+          value: "AT_professional"
+        - label: "ÖFB Frauen-Akademie, Landes-Frauenakademie"
+          value: "AT_academy"
+        - label: "2. Frauen-Bundesliga"
+          value: "AT_semi_professional"
+        - label: "Landesliga und darunter; Breitensport Juniorinnen"
+          value: "AT_amateur"
+    - heading: "Schweiz"
+      options:
+        - label: "Women's Super League (früher Nationalliga A)"
+          value: "CH_professional"
+        - label: "Juniorinnen-Spitzenfussball, Footeco"
+          value: "CH_academy"
+        - label: "Nationalliga B, 1. Liga"
+          value: "CH_semi_professional"
+        - label: "2. Liga und darunter; Breitensport Juniorinnen"
+          value: "CH_amateur"
+  other_text:
+    field_name: "work_women_other"
+    label: "Anderes Land (bitte Land und Liga angeben)"
   options:
-    - "Keine Tätigkeit im Frauenfußball"
-    - "1. Frauen-Bundesliga"
-    - "2. Frauen-Bundesliga"
-    - "Frauen-Regionalliga"
-    - "Ober-, Verbands- oder Landesliga"
-    - "Bezirksliga"
-    - "Kreisliga oder Kreisklasse"
-    - "Juniorinnen: Bundesliga"
-    - "Juniorinnen: andere Spielklasse"
+    - label: "Keine Tätigkeit im Frauenfußball"
+      value: "none"
+  exclusive_value: "none"
   required_to_proceed: true
 
 - active: true
   type: "numeric"
   field_name: "work_women_highest_level_years"
-  title: "Wie viele Jahre waren oder sind Sie im Frauenfußball in dieser höchsten Spielklasse tätig (alle Funktionen zusammen)?"
-  help_text: "Falls keine, geben Sie bitte 0 ein."
+  title: "Wie viele Jahre waren oder sind Sie im Frauenfußball im höchsten angekreuzten Bereich tätig (alle Funktionen zusammen)?"
+  help_text: "Gemeint ist der Bereich, der in der Liste am weitesten oben steht, bei mehreren Ländern zusammengezählt. Falls keine Tätigkeit, geben Sie bitte 0 ein."
   hint_text: "Anzahl Jahre"
   required_to_proceed: true
+
+# ---------------- Contact (optional) ----------------
+- active: true
+  type: "text"
+  format: "email"
+  field_name: "email"
+  title: "E-Mail-Adresse (freiwillig)"
+  help_text: "Nur für Rückfragen. Sie können das Feld leer lassen."
+  hint_text: "name@beispiel.de"
+  max_length: 200
+  required_to_proceed: false
 
 # ---------------- Not used in this study (kept for later) ----------------
 - active: false

@@ -136,6 +136,58 @@ def append_rating_to_gsheets(rating_data, worksheet="ratings"):
         return False
 
 
+def update_row_in_gsheets(user_id, values, worksheet="questionnaire"):
+    """
+    Write values into the (last) existing row of a user. Missing columns are added to the header.
+    Values are written as RAW, so free text starting with "=" is not run as a formula.
+
+    Parameters:
+        user_id: User identifier (case-insensitive)
+        values: Dictionary of column name -> value
+        worksheet: Name of worksheet to write to (default: "questionnaire")
+
+    Returns:
+        True if successful, False otherwise
+    """
+    try:
+        client = get_gspread_client()
+        if client is None:
+            print("[WARNING] No gspread client available")
+            return False
+
+        ws = client.open_by_url(st.secrets["connections"]["gsheets"]["spreadsheet"]).worksheet(worksheet)
+        data = ws.get_all_values()
+        header = data[0] if data else []
+        if 'user_id' not in header:
+            print(f"[ERROR] No user_id column in worksheet {worksheet}")
+            return False
+
+        id_col = header.index('user_id')
+        rows = [i for i, row in enumerate(data[1:], start=2) if row[id_col].upper() == user_id.upper()]
+        if not rows:
+            print(f"[ERROR] No row for user {user_id} in worksheet {worksheet}")
+            return False
+
+        new_columns = [key for key in values if key not in header]
+        if new_columns:
+            header = header + new_columns
+            if len(header) > ws.col_count:
+                ws.add_cols(len(header) - ws.col_count)
+
+        updates = [{'range': gspread.utils.rowcol_to_a1(1, header.index(key) + 1), 'values': [[key]]} for key in new_columns]
+        updates += [{'range': gspread.utils.rowcol_to_a1(rows[-1], header.index(key) + 1), 'values': [[value]]}
+                    for key, value in values.items()]
+        ws.batch_update(updates, value_input_option='RAW')
+        print(f"[INFO] Row of {user_id} updated in Google Sheets (worksheet: {worksheet})")
+        return True
+
+    except Exception as e:
+        print(f"[ERROR] Failed to update row in Google Sheets: {e}")
+        import traceback
+        traceback.print_exc()
+        return False
+
+
 def read_ratings_from_gsheets(worksheet="ratings"):
     """
     Read all ratings from Google Sheets.

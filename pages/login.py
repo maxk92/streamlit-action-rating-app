@@ -44,8 +44,8 @@ def show():
             if user_exists(user_id_input):
                 st.success(f"✓ Teilnahme-ID „{user_id_input}“ gefunden!")
                 st.session_state.user_id_valid = True
-                # Store the user ID as entered (preserve original case)
-                st.session_state.validated_user_id = user_id_input
+                # IDs are generated in upper case; store them that way, otherwise ratings and questionnaire do not join
+                st.session_state.validated_user_id = user_id_input.upper()
             else:
                 st.error("⚠️ Teilnahme-ID nicht gefunden. Bitte prüfen Sie Ihre Eingabe oder wählen Sie „Nein“, wenn Sie zum ersten Mal teilnehmen.")
                 st.info("💡 Falls Sie Ihre Teilnahme-ID nicht mehr wissen, wenden Sie sich bitte an die Studienleitung.")

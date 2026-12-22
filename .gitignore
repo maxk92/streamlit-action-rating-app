@@ -12,6 +12,7 @@ env/
 user_data/
 user_ratings/
 user_debriefing/
+user_questionnaire/
 output/
 backup/
 

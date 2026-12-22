@@ -106,6 +106,15 @@ pre_questionnaire:
   # Only shown after "Teilnahme beenden", i.e. while there are clips left to rate
   return_hint: "Sind Sie versehentlich hier gelandet? Dann können Sie zur Bewertung zurückkehren und dort weitermachen, wo Sie aufgehört haben."
 
+# Open question after the questionnaire and BEFORE the debriefing (suspicion check). Keep it neutral: do not hint at the aim.
+final_question:
+  heading: "Ist Ihnen etwas aufgefallen?"
+  body: |
+    Ihre Angaben sind gespeichert. Zum Schluss haben wir noch eine offene Frage: Ist Ihnen während der Studie etwas aufgefallen?
+    Schreiben Sie gerne alles auf, was Ihnen in den Sinn kommt. Die Antwort ist freiwillig.
+  label: "Ihre Antwort (freiwillig)"
+  placeholder: "Ihre Gedanken"
+
 # ============================================================
 # Shown only AFTER the questionnaire
 # ============================================================
@@ -123,7 +132,7 @@ debriefing:
 
     Bitte sprechen Sie mit anderen möglichen Teilnehmenden nicht über diesen Teil der Studie, solange die Erhebung läuft.
 
-    Bei Fragen oder wenn Sie die Ergebnisse erfahren möchten, wenden Sie sich gerne an: **[TODO: Name, E-Mail-Adresse, Telefon]**
+    Bei Fragen wenden Sie sich gerne an: **[TODO: Name, E-Mail-Adresse, Telefon]**
 
     Sie können Ihre Einwilligung jederzeit ohne Angabe von Gründen und ohne Nachteile widerrufen. Ihre Daten werden dann
     gelöscht. Nennen Sie uns dafür bitte Ihre Teilnahme-ID.

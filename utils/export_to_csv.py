@@ -108,6 +108,12 @@ def export_all_data():
         df_quest = df_quest.rename(columns={'timestamp': 'questionnaire_saved_at'})
         df_users = df_users.merge(df_quest, on='user_id', how='left', suffixes=('', '_questionnaire'))
 
+    # E-mail addresses go to a separate file, so that the analysis data hold no contact details
+    if 'email' in df_users.columns:
+        contacts = df_users.loc[df_users['email'].fillna('') != '', ['user_id', 'email']]
+        contacts.to_csv(f'{output_path}contacts.csv', index=False)
+        df_users = df_users.drop(columns='email')
+
     if not df_users.empty:
         df_users.to_csv(f'{output_path}users.csv', index=False)
         print(f"\nLoaded {len(df_users)} user records from {df_users['filename'].nunique()} files")

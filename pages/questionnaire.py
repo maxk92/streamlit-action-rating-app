@@ -2,11 +2,61 @@
 Questionnaire page - Collect demographic and experience information at the END of the participation
 (after all clips are rated or after "Teilnahme beenden"), so that the questions cannot hint at the aim of the
 study before the rating. Dynamically builds the form from config/questionnaire_fields.yaml.
-Answers are saved with save_questionnaire(); then the debriefing follows. There is no way back to the rating.
+Answers are saved with save_questionnaire(); then the open question (pages/suspicion.py) and the debriefing follow. There is no way back to the rating.
 """
+import re
 import streamlit as st
 from utils.config_loader import load_questionnaire_fields
 from utils.data_persistence import save_questionnaire
+
+EMAIL_PATTERN = re.compile(r"\w[^@\s]*@[^@\s]+\.[^@\s]+")
+
+
+def show_multi_select(field_config):
+    """
+    Checkboxes: one block per entry of `columns` (side by side, on phones below each other), then `options` and an
+    optional free-text field (`other_text`). Returns the ticked values in config order as one string,
+    e.g. "DE_professional; AT_academy"; a filled free-text field adds "other".
+    """
+    field_name = field_config.get('field_name', '')
+
+    def ticked(options):
+        # Escape a leading number ("2. Liga"), otherwise Markdown reads it as a list and drops it
+        return [o['value'] for o in options
+                if st.checkbox(re.sub(r"^(\d+)\.", r"\1\\.", o['label']), key=f"field_{field_name}_{o['value']}")]
+
+    chosen = []
+    blocks = field_config.get('columns', [])
+    if blocks:
+        for column, block in zip(st.columns(len(blocks)), blocks):
+            with column:
+                st.markdown(f"**{block['heading']}**")
+                chosen += ticked(block['options'])
+
+    other = field_config.get('other_text')
+    if other:
+        text = st.text_input(other['label'], key=f"field_{other['field_name']}", max_chars=200).strip()
+        st.session_state.user.set_field_value(other['field_name'], text)
+        if text:
+            chosen.append('other')
+
+    chosen += ticked(field_config.get('options', []))
+    return '; '.join(chosen)
+
+
+def validation_errors(field_config, value):
+    """Return the error messages for a filled field (missing required fields are checked separately)."""
+    title = field_config.get('title', '')
+    if field_config.get('type') == 'multi_select' and value:
+        exclusive = field_config.get('exclusive_value')
+        chosen = value.split('; ')
+        if exclusive in chosen and len(chosen) > 1:
+            label = next(o['label'] for o in field_config['options'] if o['value'] == exclusive)
+            return [f"„{title}“: Die Antwort „{label}“ kann nicht mit anderen Angaben kombiniert werden."]
+    if field_config.get('format') == 'email' and value and not EMAIL_PATTERN.fullmatch(value.strip()):
+        return [f"„{title}“: Bitte prüfen Sie die Adresse oder lassen Sie das Feld leer."]
+    return []
+
 
 def show():
     """Display the questionnaire screen."""
@@ -63,6 +113,17 @@ def show_questionnaire_form(fields):
 
                 # Store value
                 user.set_field_value(field_name, selected)
+
+            elif field_type == 'multi_select':
+                # Tick all that apply
+                required = field_config.get('required_to_proceed', False)
+                if title:
+                    st.markdown(f"**{title}** {'*(Pflichtfeld)*' if required else ''}")
+                if help_text:
+                    st.caption(help_text)
+
+                # Store value
+                user.set_field_value(field_name, show_multi_select(field_config))
 
             elif field_type == 'dropdown':
                 # Single choice from a long option list
@@ -193,10 +254,14 @@ def show_questionnaire_form(fields):
                 if field_value is None or field_value == '':
                     missing_fields.append(field_title)
 
+        format_errors = [e for f in fields for e in validation_errors(f, user.data.get(f.get('field_name', '')))]
+
+        if format_errors:
+            st.error("⚠️ Bitte prüfen Sie Ihre Angaben:\n\n" + "\n".join(f"- {m}" for m in format_errors))
         if missing_fields:
             st.error("⚠️ Bitte füllen Sie noch die folgenden Pflichtfelder aus:\n\n" + "\n".join(f"- {m}" for m in missing_fields))
-        elif save_questionnaire(user, st.session_state.get('completed_all_clips')):
-            st.session_state.page = 'debriefing'
+        elif not format_errors and save_questionnaire(user, st.session_state.get('completed_all_clips')):
+            st.session_state.page = 'final_question'
             st.rerun()
-        else:
+        elif not format_errors:
             st.error("❌ Ihre Angaben konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.")

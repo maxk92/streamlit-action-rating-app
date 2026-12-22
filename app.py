@@ -136,6 +136,10 @@ elif current_page == 'videoplayer':
     import pages.videoplayer as videoplayer
     videoplayer.show()
 
+elif current_page == 'final_question':
+    import pages.suspicion as suspicion
+    suspicion.show()
+
 elif current_page == 'debriefing':
     import pages.debriefing as debriefing
     debriefing.show()

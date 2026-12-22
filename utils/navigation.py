@@ -9,7 +9,7 @@ hardcoding page names, so that skipped pages are transparently bypassed.
 # Ordered main page sequence up to the rating. Familiarization sub-pages (familiarization,
 # post_familiarization) are managed internally by their own pages and are
 # not part of the linear back/forward chain. After the rating the videoplayer
-# leads to 'pre_questionnaire' and 'questionnaire' (unless skipped) and then to 'debriefing'; only
+# leads to 'pre_questionnaire', 'questionnaire' and 'final_question' (unless skipped) and then to 'debriefing'; only
 # 'pre_questionnaire' offers a way back to the rating (if clips are left).
 _SEQUENCE = [
     'welcome',

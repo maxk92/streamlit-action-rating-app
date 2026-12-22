@@ -30,7 +30,7 @@ def show():
     **⚠️ WICHTIG: Bitte notieren Sie sich Ihre Teilnahme-ID!**
 
     Sie benötigen diese ID, wenn Sie die Bewertung später fortsetzen oder Ihre Daten löschen lassen möchten.
-    Nur über diese ID können wir Ihre Angaben zuordnen.
+    Über diese ID können wir Ihre Angaben zuordnen.
     """)
 
     st.markdown("---")

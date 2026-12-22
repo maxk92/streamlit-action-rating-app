@@ -34,7 +34,7 @@ paths:
   #video_path: "data/videos/"
   familiarization_video_path: "data/videos_familiarization/"
 
-  # Familiarization videos (always the same 3 videos for all users)
+  # Familiarization videos (always the same 4 videos for all users: 2 women, 2 men, scripts/09_reduce_selection.py)
   #familiarization_video_path: "/data/videos_familiarization"
 
 # ============================================================
@@ -84,6 +84,10 @@ settings:
 
   # --- Video selection ---
   number_of_videos: null  # null = all stimuli per rater (30 pass pairs = 60 clips), in random order
+
+  # Minimum number of other clips between the two clips of a matched pair (column pair_id in the metadata). 0 = off.
+  # The order is random per participant ID and stays the same when a rater comes back. Not applied with stratified sampling.
+  min_clips_between_pair: 3
 
   # Stratified sampling (optional — leave commented out for simple random sampling)
   #variables_for_stratification:

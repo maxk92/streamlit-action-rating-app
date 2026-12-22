@@ -15,6 +15,7 @@ from utils.data_persistence import save_rating, get_rated_videos_for_user
 from utils.video_rating_display import display_video_rating_interface
 from utils.gdrive_manager import get_all_video_filenames, get_video_path
 from utils.metadata import load_metadata
+from utils.clip_order import spaced_order
 
 def stratified_sample_videos(videos_to_rate, df_metadata, number_of_videos, strat_config):
     """
@@ -319,7 +320,8 @@ def initialize_video_player(config):
         videos_to_rate = unrated_videos
 
     # Load metadata FIRST (before sampling) to enable stratification
-    df_metadata = load_metadata(config, [v.replace('.mp4', '') for v in videos_to_rate])
+    # (all clips, not only the unrated ones: the clip order is computed over the full set)
+    df_metadata = load_metadata(config, [v.replace('.mp4', '') for v in all_videos])
 
     # Apply stratified sampling or simple random sampling
     number_of_videos = config['settings'].get('number_of_videos', None)
@@ -335,10 +337,18 @@ def initialize_video_player(config):
             strat_config
         )
     else:
-        # Use simple random sampling
+        # Simple random sampling, if a number is set
         if number_of_videos and number_of_videos < len(videos_to_rate):
             videos_to_rate = random.sample(videos_to_rate, number_of_videos)
-        random.shuffle(videos_to_rate)
+        # Random order per participant ID, with the two clips of a pair kept apart (see utils/clip_order.py)
+        pair_of = {}
+        if 'pair_id' in df_metadata.columns:
+            paired = df_metadata.dropna(subset=['pair_id'])
+            pair_of = {f"{event_id}.mp4": pair for event_id, pair in zip(paired['id'], paired['pair_id'])}
+        min_gap = config['settings'].get('min_clips_between_pair', 0)
+        order = spaced_order(all_videos, pair_of, min_gap, seed=user.user_id.upper())
+        selected = set(videos_to_rate)
+        videos_to_rate = [v for v in order if v in selected]
 
     # Store in session state
     st.session_state.videos_to_rate = videos_to_rate

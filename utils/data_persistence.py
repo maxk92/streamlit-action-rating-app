@@ -10,6 +10,7 @@ from utils.gsheets_manager import (
     append_rating_to_gsheets,
     get_rated_videos_for_user_from_gsheets,
     append_user_to_gsheets,
+    update_row_in_gsheets,
     read_ratings_from_gsheets,
     user_exists_in_gsheets
 )
@@ -174,6 +175,7 @@ def save_questionnaire(user, completed_all_clips=None):
         'user_id': user.user_id,
         'completed_all_clips': '' if completed_all_clips is None else ('yes' if completed_all_clips else 'no'),
         **user.data,
+        'noticed_anything': '',  # filled in on the next screen by update_questionnaire()
     }
     config = st.session_state.get('config', {})
     storage_mode = config.get('settings', {}).get('storage_mode', 'both')
@@ -194,6 +196,40 @@ def save_questionnaire(user, completed_all_clips=None):
 
     if not success:
         print(f"[ERROR] CRITICAL: Questionnaire not saved for {user.user_id}")
+    return success
+
+def update_questionnaire(user_id, values):
+    """
+    Add values to the questionnaire record already saved for this rater (same row / same JSON file).
+
+    Parameters:
+    - user_id: User identifier
+    - values: Dictionary of column name -> value
+
+    Returns:
+    - True if at least one save method successful, False if all fail
+    """
+    config = st.session_state.get('config', {})
+    storage_mode = config.get('settings', {}).get('storage_mode', 'both')
+    success = False
+
+    if storage_mode in ['online', 'both']:
+        success = update_row_in_gsheets(user_id, values, worksheet="questionnaire")
+
+    if storage_mode in ['local', 'both']:
+        try:
+            path = os.path.join('user_questionnaire', f"{user_id.upper()}.json")
+            with open(path) as f:
+                record = json.load(f)
+            record.update(values)
+            with open(path, 'w') as f:
+                json.dump(record, f, indent=2)
+            success = True
+        except Exception as e:
+            print(f"[WARNING] Local JSON update failed for questionnaire: {e}")
+
+    if not success:
+        print(f"[ERROR] CRITICAL: Questionnaire not updated for {user_id}")
     return success
 
 def has_completed_questionnaire(user_id):
