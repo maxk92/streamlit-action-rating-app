@@ -19,17 +19,17 @@ welcome:
 
     ### Worum geht es?
 
-    Im Fußball werden Spielaktionen zunehmend mit datenbasierten Kennzahlen bewertet. Uns interessiert, wie
-    **Fußballexpertinnen und -experten** den **Wert** und die **Ästhetik** einzelner Aktionen einschätzen und wie gut
-    diese Einschätzungen mit datenbasierten Leistungskennzahlen übereinstimmen. Dazu zeigen wir Ihnen kurze Videoclips
-    von Pässen aus internationalen Turnieren der Männer und der Frauen.
+    In unserer Studie geht es um die Bewertung der Qualität von Spielaktionen im Profi-Fußball. Wir zeigen Ihnen insgesamt
+    60 kurze Videoclips mit Spielszenen aus Frauen- und Männer-Weltmeisterschafts- und -Europameisterschaftsspielen, die
+    hinsichtlich verschiedener Aspekte bewertet werden sollen. Im Speziellen interessiert uns, wie Personen mit
+    unterschiedlicher Fußballerfahrung den **Wert** und die **Ästhetik** einzelner Aktionen einschätzen.
 
     ### Ablauf
 
     1. **Anmeldung**: Sie geben an, ob Sie bereits teilgenommen haben.
     2. **Einwilligung**: Sie lesen die Teilnehmerinformation und geben Ihre Einwilligung.
     3. **Teilnahme-ID**: Sie erhalten eine zufällig erzeugte Teilnahme-ID.
-    4. **Übung**: Sie bewerten einige Übungsclips, um sich mit der Bedienung vertraut zu machen.
+    4. **Übung**: Sie bewerten zwei Übungsclips, um sich mit der Bedienung vertraut zu machen.
     5. **Bewertung**: Sie sehen 60 kurze Videoclips und bewerten jede Aktion auf zwei Skalen.
     6. **Fragebogen**: Sie beantworten einige Fragen zu Ihrer Person und Ihrer Fußballerfahrung.
     7. **Abschluss**: Zum Schluss erhalten Sie weitere Informationen zur Studie.
@@ -53,8 +53,17 @@ pre_familiarization:
 
     #### Bitte lesen Sie die folgenden Hinweise sorgfältig durch!
 
-    Sie sehen gleich kurze Videoclips. In jedem Clip geht es um **eine Aktion**: einen **Pass**.
-    Bitte bewerten Sie jede Aktion auf zwei Skalen.
+    In jedem Videoclip soll die Qualität eines bestimmten Passes von Ihnen bewertet werden. Da Fußball ein sehr schnelles
+    Spiel ist, kann ein Clip mehrere Aktionen in schneller Abfolge enthalten. Bei Ihrer Bewertung ist deshalb wichtig,
+    dass Sie wirklich nur die Qualität dieses bestimmten Passes bewerten, ungeachtet dessen, was davor oder danach noch
+    mit Ball und Spieler*innen geschieht.
+
+    **Definition von „Wert des gespielten Passes“**
+
+    Ein Pass ist umso wertvoller, je stärker er die Chance der eigenen Mannschaft erhöht, in den nächsten Aktionen ein Tor
+    zu erzielen. Verringert er diese Chance, ist sein Wert negativ.
+
+    Bitte bewerten Sie jede Aktion auf den folgenden zwei Skalen.
 
     **1. Wert: Wie wertvoll war die Aktion für die eigene Mannschaft?**
 
@@ -69,15 +78,16 @@ pre_familiarization:
     - **6** = sehr ästhetisch
 
     Bitte bewerten Sie beide Aspekte unabhängig voneinander. Eine Aktion kann wertvoll sein, ohne schön auszusehen,
-    und umgekehrt. Es gibt keine richtigen oder falschen Antworten, uns interessiert Ihre fachliche Einschätzung.
+    und umgekehrt. Es gibt keine richtigen oder falschen Antworten, uns interessiert Ihre persönliche Einschätzung.
 
     **So erkennen Sie die Aktion:** Über dem Video stehen der **Wettbewerb** und die **Trikotnummer**
-    der Person, die den Pass spielt. Das Spielfeld neben dem Video zeigt, wo die Aktion begann und endete. Der Clip wird automatisch wiederholt, Sie können ihn also so oft ansehen, wie Sie möchten. Teile des Bildes
+    der Person, die den Pass spielt. Die Spielfeldskizze neben dem Video zeigt, wo die Aktion begann und endete.
+    Bitte nutzen Sie beides, um sicherzustellen, dass Sie den korrekten Pass bewerten. Der Clip wird automatisch wiederholt, Sie können ihn also so oft ansehen, wie Sie möchten. Teile des Bildes
     sind unkenntlich gemacht.
 
     Wenn Sie die Aktion nicht erkennen können, klicken Sie auf **„Aktion nicht erkennbar“**.
 
-    Wir beginnen mit einigen **Übungsclips**. Danach folgt ein kurzer Hinweis, und die eigentliche Bewertung beginnt.
+    Wir beginnen mit zwei **Übungsclips**. Danach folgt ein kurzer Hinweis, und die eigentliche Bewertung beginnt.
 
 post_familiarization:
   success_message: |
@@ -86,7 +96,7 @@ post_familiarization:
     Sie haben die Übung abgeschlossen und kennen nun die Clips und die beiden Bewertungsskalen.
   body: |
     Jetzt beginnt die eigentliche Bewertung. Bitte bleiben Sie durchgehend aufmerksam und bewerten Sie jede Aktion
-    nach Ihrer eigenen fachlichen Einschätzung.
+    nach Ihrer eigenen Einschätzung.
 
     Zur Erinnerung:
 
@@ -101,7 +111,7 @@ pre_questionnaire:
   body: |
     Der Bewertungsteil ist damit abgeschlossen. Herzlichen Dank für Ihre Einschätzungen!
 
-    Wir bitten Sie nun noch, einen **kurzen Fragebogen** zu Ihrer Person und Ihrer fachlichen Expertise im Fußball
+    Wir bitten Sie nun noch, einen **kurzen Fragebogen** zu Ihrer Person und Ihrer Fußballerfahrung
     auszufüllen. Anschließend erhalten Sie weitere Informationen zur Studie.
   # Only shown after "Teilnahme beenden", i.e. while there are clips left to rate
   return_hint: "Sind Sie versehentlich hier gelandet? Dann können Sie zur Bewertung zurückkehren und dort weitermachen, wo Sie aufgehört haben."
@@ -123,16 +133,17 @@ debriefing:
   # Short on purpose: the raters were told the true aim, minus one piece of information, which is given here.
   # Keep in sync with docs/ethics/Debriefing_Entwurf.docx.
   body: |
-    Ihre Bewertungen und Angaben sind gespeichert. Herzlichen Dank, dass Sie sich die Zeit genommen und Ihre fachliche
+    Ihre Bewertungen und Angaben sind gespeichert. Herzlichen Dank, dass Sie sich die Zeit genommen und Ihre
     Einschätzung mit uns geteilt haben!
 
-    Zum Abschluss noch eine Information zur Studie: Mit Ihren Bewertungen untersuchen wir auch, wie Aktionen aus dem
-    Frauen- und aus dem Männerfußball bewertet werden und welche Rolle die Erfahrung und Qualifikation der Bewertenden
-    dabei spielt.
+    Zum Abschluss noch eine Information zur Studie: Mit Ihren Bewertungen untersuchen wir auch, ob ähnliche Aktionen
+    aus dem Frauen- und aus dem Männerfußball unterschiedlich bewertet werden und welche Rolle die Erfahrung und
+    Qualifikation der Bewertenden dabei spielt. Ein Ziel der Studie ist es daher auch, zu untersuchen, inwiefern
+    gesellschaftliche Geschlechterstereotype im Sportkontext die Wahrnehmung von Personen verändern bzw. beeinflussen können.
 
     Bitte sprechen Sie mit anderen möglichen Teilnehmenden nicht über diesen Teil der Studie, solange die Erhebung läuft.
 
-    Bei Fragen wenden Sie sich gerne an: **[TODO: Name, E-Mail-Adresse, Telefon]**
+    Bei Fragen wenden Sie sich gerne an: **Paul Lindtner**, paulilindtner@gmail.com, +43 650 9578792
 
     Sie können Ihre Einwilligung jederzeit ohne Angabe von Gründen und ohne Nachteile widerrufen. Ihre Daten werden dann
     gelöscht. Nennen Sie uns dafür bitte Ihre Teilnahme-ID.

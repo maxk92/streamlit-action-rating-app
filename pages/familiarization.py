@@ -1,7 +1,7 @@
 """
 Familiarization trials page - Practice rating interface.
 Displays familiarization videos with rating scales but doesn't save data.
-Always shows the same 3 videos for all users.
+Always shows the same videos (all clips in the familiarization folder) to all users.
 """
 import streamlit as st
 import streamlit.components.v1 as components

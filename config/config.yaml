@@ -17,7 +17,7 @@ paths:
   metadata_path: "data/stimuli_metadata.csv"  # events of the pass candidate + selected pairs and the local test clips; trim to the final stimuli later
 
   # Participant information / consent PDF (shown on the consent page)
-  # Source: docs/ethics/Teilnehmerinformation_Einwilligung_Entwurf.docx (draft with open [TODO] fields)
+  # Source: docs/ethics/Teilnehmerinformation_Einwilligung_Entwurf.docx (export again after editing it)
   consent_pdf_path: "data/consent.pdf"
 
   # Video source: "local" or "gdrive"
@@ -34,7 +34,7 @@ paths:
   #video_path: "data/videos/"
   familiarization_video_path: "data/videos_familiarization/"
 
-  # Familiarization videos (always the same 4 videos for all users: 2 women, 2 men, scripts/09_reduce_selection.py)
+  # Familiarization videos (always the same 2 videos for all users: 1 woman, 1 man, scripts/09_reduce_selection.py)
   #familiarization_video_path: "/data/videos_familiarization"
 
 # ============================================================

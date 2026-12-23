@@ -60,7 +60,9 @@ def show():
 2. Ich nehme freiwillig an dieser Studie teil. Ich weiß, dass ich die Teilnahme jederzeit ohne Nachteile abbrechen kann.
 3. Ich willige ein, dass meine in der Teilnehmerinformation genannten Daten pseudonymisiert gespeichert und zu
    Forschungszwecken verarbeitet werden. Diese Einwilligung kann ich jederzeit mit Wirkung für die Zukunft widerrufen.
-4. Ich bin mindestens 18 Jahre alt.
+4. Ich bin damit einverstanden, dass die erhobenen Rohdaten möglicherweise in anonymisierter Form veröffentlicht werden,
+   also ohne dass ein Rückschluss auf meine Person möglich ist.
+5. Ich bin mindestens 18 Jahre alt.
 """)
 
     st.markdown("")
